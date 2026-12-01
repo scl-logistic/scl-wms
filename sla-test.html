@@ -10,6 +10,7 @@
   --bg:#eef1f4; --surface:#fff; --surface-2:#f6f8fa; --line:#d6dce3; --ink:#16202b; --muted:#5b6876; --accent:#1d5ea8; --accent-ink:#fff;
   --s0:#6b7682; --s1:#1d5ea8; --s2:#a86400; --s3:#6b46b5; --s4:#1d7f4e; --danger:#b3261e;
   --t0:#eceff2; --t1:#e3edf9; --t2:#fbf0de; --t3:#efe9f9; --t4:#e2f3ea; --tdanger:#fbe7e5;
+  --cp:#1d5ea8; --tcp:#e3edf9; --cn:#b4236b; --tcn:#fbe6f0;
   --f-body:"IBM Plex Sans Thai",system-ui,"Leelawadee UI",Tahoma,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 *{box-sizing:border-box}
@@ -47,7 +48,12 @@ textarea{min-height:56px;resize:vertical}
 .modes{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .modes button{flex:none;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer}
 .modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.cust-pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--t2);color:var(--s2);white-space:nowrap}.cust-pill.ntt{background:var(--ink);color:var(--bg)}
+.cust-pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tcp);color:var(--cp);white-space:nowrap}.cust-pill.ntt{background:var(--cn);color:#fff}
+#l-cust-seg button[data-c="0"]{border-color:var(--cp);color:var(--cp)}#l-cust-seg button[data-c="1"]{border-color:var(--cn);color:var(--cn)}
+#l-cust-seg button[data-c="0"][aria-pressed="true"]{background:var(--cp);color:#fff}#l-cust-seg button[data-c="1"][aria-pressed="true"]{background:var(--cn);color:#fff}
+.ctiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.ctile{text-align:left;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}.ctile[aria-pressed="true"]{border:2px solid var(--ink);padding:11px 13px}.ctile b{display:block;font-size:16px;margin-bottom:4px}.ctile small{display:block;color:var(--muted);font-size:13px}.ctile .bad{color:var(--danger)}
+.ctile[data-v="0"]{border-left:6px solid var(--cp)}.ctile[data-v="1"]{border-left:6px solid var(--cn)}.ctile[data-v="0"] b{color:var(--cp)}.ctile[data-v="1"] b{color:var(--cn)}
+.ctile[data-v="0"][aria-pressed="true"]{background:var(--tcp);border-color:var(--cp);border-left-width:6px}.ctile[data-v="1"][aria-pressed="true"]{background:var(--tcn);border-color:var(--cn);border-left-width:6px}
 .code{font-family:var(--f-mono);font-weight:600;letter-spacing:.03em}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -339,9 +345,10 @@ body.sla #view-sla.trk:not([hidden]),body.sla .stack>.trk:not([hidden]){display:
   <section id="view-dash" class="stack staff" hidden>
     <div class="card-head">
       <div><h2>แดชบอร์ดรายสาขา</h2><p class="sub" style="margin:0">สถานะตอนนี้ของแต่ละสาขา · หน่วยนับเป็นบิล · กดแถวสาขาเพื่อดูบิลที่มีปัญหาของสาขานั้น</p></div>
-      <div class="row"><label class="f" style="width:190px">ลูกค้า<select class="cust-f"><option value="">ทุกลูกค้า</option><option value="0">พรีเมียร์</option><option value="1">นิวไทยที เบเกอร์รี่</option></select></label><label class="f" style="width:150px">ช่วงส่งสำเร็จ<select id="d-period"><option value="0">วันนี้</option><option value="7">7 วันล่าสุด</option><option value="m" selected>เดือนนี้</option></select></label>
+      <div class="row"><label class="f" style="width:150px">ช่วงส่งสำเร็จ<select id="d-period"><option value="0">วันนี้</option><option value="7">7 วันล่าสุด</option><option value="m" selected>เดือนนี้</option></select></label>
       <button class="btn" id="d-refresh" type="button" style="align-self:end">รีเฟรช</button></div>
     </div>
+    <div class="ctiles" id="d-custs" aria-label="เลือกลูกค้า"></div>
     <div class="kgrid" id="d-cards"></div>
     <div class="tablebox"><table class="dtable"><thead><tr><th>สาขา</th><th>อยู่คลัง</th><th>ระหว่างขนส่ง</th><th>ส่งสำเร็จ</th><th>ตรงนัด</th><th>ไม่ได้ขึ้นรถ</th><th>ส่งล่าช้า</th><th>ส่งไม่สำเร็จ</th><th>ยังไม่รายงาน</th></tr></thead><tbody id="d-branch"></tbody></table></div>
     <div class="panel stack">
@@ -980,7 +987,13 @@ let dashBr="";
 async function refreshDash(){if(items.length)renderDash();else{$("d-empty").hidden=false;$("d-empty").textContent="กำลังโหลด..."}
   try{items=await api("apiList");items.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));renderDash()}
   catch(err){$("d-empty").hidden=false;$("d-empty").textContent="โหลดไม่สำเร็จ: "+err.message}}
-function renderDash(){const from=dashFrom(),t=today(),mk=()=>({wh:0,tr:0,dl:0,wp:0,ot:0,nl:0,lt:0,nf:0,un:0}),rows={},probs=[];
+// การ์ดเลือกลูกค้าบนแดชบอร์ด (ใช้ค่าเดียวกับตัวกรองลูกค้าในแท็บรายการ)
+function renderCustTiles(){const from=dashFrom(),opts=[["","ทุกลูกค้า"],["0",CUSTS[0].name],["1",CUSTS[1].name]];
+  $("d-custs").innerHTML=opts.map(([v,n])=>{const its=items.filter(it=>!v||String(custIdx(it.customer))===v),open=its.filter(it=>si(it.status)<4).length,
+    bad=its.filter(it=>probOf(it,from)||isDestPending(it)).length;
+    return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("")}
+$("d-custs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;custF=b.dataset.v;document.querySelectorAll(".cust-f").forEach(y=>y.value=custF);renderList();renderDash()});
+function renderDash(){renderCustTiles();const from=dashFrom(),t=today(),mk=()=>({wh:0,tr:0,dl:0,wp:0,ot:0,nl:0,lt:0,nf:0,un:0}),rows={},probs=[];
   for(const b of BRANCHES)rows[b]=mk();
   for(const it of items.filter(byCust)){const b=branchOf(it),r=rows[b]=rows[b]||mk(),s=si(it.status),dd=d10(it.deliveredDate);
     if(s===1)r.wh++;else if(s===2||s===3)r.tr++;
@@ -999,7 +1012,7 @@ function renderDash(){const from=dashFrom(),t=today(),mk=()=>({wh:0,tr:0,dl:0,wp
   $("d-branch").parentElement.querySelector("tfoot")?.remove();$("d-branch").insertAdjacentHTML("afterend",`<tfoot>${tr("รวมทุกสาขา",tot,true)}</tfoot>`);
   const only=$("d-unrep").checked,onlyF=$("d-fail").checked,list=probs.filter(x=>(!dashBr||x.b===dashBr)&&(!only||!x.rep)&&(!onlyF||x.fl))
     .sort((a,b)=>(a.rep-b.rep)||a.p.localeCompare(b.p)||d10(a.it.planDate).localeCompare(d10(b.it.planDate)));
-  $("d-ptitle").textContent=`บิลที่มีปัญหา${dashBr?" · สาขา"+dashBr:" · ทุกสาขา"} (${list.length})`;$("d-all").hidden=!dashBr;
+  $("d-ptitle").textContent=`บิลที่มีปัญหา${custF?" · "+CUSTS[+custF].short:""}${dashBr?" · สาขา"+dashBr:" · ทุกสาขา"} (${list.length})`;$("d-all").hidden=!dashBr;
   $("d-prob").innerHTML=list.slice(0,400).map(({it,b,p,rep,fl})=>`<tr data-code="${esc(it.code)}"><td class="code"><a href="#" class="d-open">${esc(it.code)}</a>${custIdx(it.customer)===1?` ${custTag(it.customer)}`:""}</td><td>${esc(b)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td>
     <td><span class="ipill${p==="ส่งล่าช้า"?" late":""}">${p}</span>${fl&&p!=="ส่งไม่สำเร็จ"?` <span class="ipill">ส่งไม่สำเร็จ</span>`:""} <small>${esc(p==="ส่งไม่สำเร็จ"?it.status:probText(it,p))}</small></td><td>${fmtD(it.planDate)}</td>
     <td>${p==="ส่งไม่สำเร็จ"?`<span style="color:var(--s2)">ปลายทาง: ${esc(it.destNote)}</span><br><small>โดย ${esc(it.destNoteBy)} · ${esc(it.destNoteAt)}</small>`:rep?`${esc(it.issueCause)}${it.issueNote?` · <span style="color:var(--muted)">${esc(it.issueNote)}</span>`:""}<br><small>โดย ${esc(it.issueBy)}</small>`:`<span style="color:var(--danger)">ยังไม่รายงาน</span>`}${it.destNote&&p!=="ส่งไม่สำเร็จ"?`<br><small style="color:var(--s2)">ปลายทาง: ${esc(it.destNote)}</small>`:""}</td>
