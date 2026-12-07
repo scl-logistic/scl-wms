@@ -10,7 +10,7 @@
   --bg:#eef1f4; --surface:#fff; --surface-2:#f6f8fa; --line:#d6dce3; --ink:#16202b; --muted:#5b6876; --accent:#1d5ea8; --accent-ink:#fff;
   --s0:#6b7682; --s1:#1d5ea8; --s2:#a86400; --s3:#6b46b5; --s4:#1d7f4e; --danger:#b3261e;
   --t0:#eceff2; --t1:#e3edf9; --t2:#fbf0de; --t3:#efe9f9; --t4:#e2f3ea; --tdanger:#fbe7e5;
-  --cp:#1d5ea8; --tcp:#e3edf9; --cn:#b4236b; --tcn:#fbe6f0;
+  --cp:#1d5ea8; --tcp:#e3edf9; --cn:#b4236b; --tcn:#fbe6f0; --b1:#0f766e; --tb1:#dcf3ef; --b2:#4338ca; --tb2:#e6e7fb;
   --f-body:"IBM Plex Sans Thai",system-ui,"Leelawadee UI",Tahoma,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 *{box-sizing:border-box}
@@ -51,13 +51,13 @@ textarea{min-height:56px;resize:vertical}
 .cust-pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tcp);color:var(--cp);white-space:nowrap}.cust-pill.ntt{background:var(--cn);color:#fff}
 #l-cust-seg button[data-c="0"]{border-color:var(--cp);color:var(--cp)}#l-cust-seg button[data-c="1"]{border-color:var(--cn);color:var(--cn)}
 #l-cust-seg button[data-c="0"][aria-pressed="true"]{background:var(--cp);color:#fff}#l-cust-seg button[data-c="1"][aria-pressed="true"]{background:var(--cn);color:#fff}
-.ctiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.ctile{text-align:left;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}.ctile[aria-pressed="true"]{border:2px solid var(--ink);padding:11px 13px}.ctile b{display:block;font-size:16px;margin-bottom:4px}.ctile small{display:block;color:var(--muted);font-size:13px}.ctile .bad{color:var(--danger)}
+#l-custs{margin-bottom:2px}.ctiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.ctile{text-align:left;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}.ctile[aria-pressed="true"]{border:2px solid var(--ink);padding:11px 13px}.ctile b{display:block;font-size:16px;margin-bottom:4px}.ctile small{display:block;color:var(--muted);font-size:13px}.ctile .bad{color:var(--danger)}
 .ctile[data-v="0"]{border-left:6px solid var(--cp)}.ctile[data-v="1"]{border-left:6px solid var(--cn)}.ctile[data-v="0"] b{color:var(--cp)}.ctile[data-v="1"] b{color:var(--cn)}
 .ctile[data-v="0"][aria-pressed="true"]{background:var(--tcp);border-color:var(--cp);border-left-width:6px}.ctile[data-v="1"][aria-pressed="true"]{background:var(--tcn);border-color:var(--cn);border-left-width:6px}
 .code{font-family:var(--f-mono);font-weight:600;letter-spacing:.03em}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.s0{color:var(--s0);background:var(--t0)}.s1{color:var(--s1);background:var(--t1)}.s2{color:var(--s2);background:var(--t2)}.s3{color:var(--s3);background:var(--t3)}.s4{color:var(--s4);background:var(--t4)}
+.s0{color:var(--s0);background:var(--t0)}.s1{color:var(--s1);background:var(--t1)}.s2{color:var(--s2);background:var(--t2)}.s3{color:var(--s3);background:var(--t3)}.s4{color:var(--s4);background:var(--t4)}.b1{color:var(--b1);background:var(--tb1)}.b2{color:var(--b2);background:var(--tb2)}
 .cam{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:4/3;max-width:100%}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
 .cam .frame{position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
@@ -71,7 +71,7 @@ textarea{min-height:56px;resize:vertical}
 .card-head .code{font-size:20px}
 dl.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;margin:14px 0 0}
 dl.kv div{min-width:0}dl.kv dt{font-size:12px;color:var(--muted)}dl.kv dd{margin:0;font-weight:500;overflow-wrap:anywhere}
-.track{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}
+.track{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:16px}
 .step{padding:8px 8px 6px;border-top:4px dashed var(--line);font-size:12px;color:var(--muted);min-width:0;border-radius:0 0 6px 6px}
 .step b{display:block;color:var(--muted);font-size:13px;font-weight:500}
 .step.done{border-top:4px solid var(--s4);background:var(--t4);color:var(--ink)}.step.done b{color:var(--s4);font-weight:700}
@@ -221,6 +221,8 @@ body.sla #view-sla.trk:not([hidden]),body.sla .stack>.trk:not([hidden]){display:
           <button data-mode="3" aria-pressed="false" class="staff">ถึงปลายทาง</button>
           <button data-mode="4" aria-pressed="false" class="staff">ส่งสำเร็จ</button>
           <button data-mode="5" aria-pressed="false" class="staff">ส่งไม่สำเร็จ</button>
+          <button data-mode="7" aria-pressed="false" class="staff">ส่งบิลกลับ</button>
+          <button data-mode="8" aria-pressed="false" class="staff">รับบิล</button>
         </div>
       </div>
       <div id="batch-fields" class="grid" hidden></div>
@@ -316,6 +318,7 @@ body.sla #view-sla.trk:not([hidden]),body.sla .stack>.trk:not([hidden]){display:
       <div><h2>รายการสินค้าทั้งหมด</h2><p class="sub" style="margin:0">กดแถวเพื่อเปิดรายการ<span class="staff"> · คีย์ข้อมูลผิด กด "แก้ไข" ท้ายแถว · ข้อมูลเต็มอยู่ใน Google Sheet</span></p></div>
       <button class="btn" id="refresh-btn" type="button">รีเฟรช</button>
     </div>
+    <div class="ctiles staff" id="l-custs" aria-label="เลือกลูกค้า"></div>
     <div class="counts" id="counts"></div>
     <div class="panel stack staff" id="trip-panel">
       <div class="row">
@@ -328,7 +331,6 @@ body.sla #view-sla.trk:not([hidden]),body.sla .stack>.trk:not([hidden]){display:
       <div id="t-msg" hidden></div>
     </div>
     <div class="row">
-      <label class="f staff" style="width:190px">ลูกค้า<select class="cust-f"><option value="">ทุกลูกค้า</option><option value="0">พรีเมียร์</option><option value="1">นิวไทยที เบเกอร์รี่</option></select></label>
       <label class="f" style="flex:1 1 240px">ค้นหา<input id="q" placeholder="รหัส, ลูกค้า, เลขบิล, ร้านค้า, เลขเที่ยว"></label>
       <label class="f" style="width:170px">วันที่ออกรถ<input id="q-date" type="date"></label>
     </div>
@@ -470,7 +472,12 @@ const ST_FAIL="ส่งไม่สำเร็จ";
 const FAIL_REASONS=["รถเสีย","ผู้รับไม่อยู่ / ไม่รับ","รอคิวคลัง / โหลดช้า","จราจร / สภาพอากาศ","ที่อยู่ไม่ชัดเจน","สินค้าเสียหาย","อื่น ๆ"];
 const si=s=>s===ST_FAIL?3:Math.max(0,ST.indexOf(s));
 const pill=s=>`<span class="pill ${s===ST_FAIL?"sF":"s"+si(s)}">${esc(s||ST[0])}</span>`;
-const modeName=m=>+m===5?ST_FAIL:ST[+m];
+/* ขั้นบิลกลับหลังส่งสำเร็จ (เก็บใน billStatus แยกจากสถานะหลัก) โหมดสแกน 7 = ส่งบิลกลับ, 8 = รับบิล */
+const BST=["ส่งบิลกลับ","รับบิล"];
+const bi=it=>it.status===ST[4]?BST.indexOf(it.billStatus)+1:0; // 0 ยังไม่ส่งบิลกลับ · 1 ส่งบิลกลับ · 2 รับบิล
+const isBillMode=m=>+m===7||+m===8;
+const bpill=it=>{const b=bi(it);return b?`<span class="pill b${b}">${BST[b-1]} ${fmtD(b===1?it.billBackDate:it.billRecvDate)}</span>`:""};
+const modeName=m=>isBillMode(m)?BST[+m-7]:+m===5?ST_FAIL:ST[+m];
 function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600)}
 function note(el,msg,kind){el.className="notice"+(kind?" "+kind:"");el.textContent=msg;el.hidden=!msg}
 function parseCode(raw){const m=String(raw||"").toUpperCase().match(CODE_RE);return m?m[0]:String(raw||"").trim().toUpperCase()}
@@ -516,6 +523,8 @@ document.querySelector("nav").addEventListener("click",e=>{const b=e.target.clos
 
 /* ---------- modes ---------- */
 const BATCH_FIELDS={
+  7:[["b-date","วันที่ส่งบิลกลับ","date",today]],
+  8:[["b-date","วันที่รับบิล","date",today]],
   1:[["b-date","วันที่รับเข้า","date",today]],
   2:[["b-trip","เลขเที่ยว","text"],["b-ship","วันที่ออกรถ","date",today]],
   3:[["b-date","วันที่ถึงปลายทาง","date",today]],
@@ -607,8 +616,9 @@ function renderItem(code,it,log){const box=$("item-view");box.hidden=false;
   const i=si(it.status);
   const dates=[it.createdAt,it.receivedDate,it.shipDate,it.arrivedDate,it.deliveredDate];
   const track=ST.map((s,k)=>k?`<div class="step ${k<i?"done":k===i?"now done":""}"><b>${s}</b>${k<=i?"&#10003; "+fmtD(dates[k]):"ยังไม่อัปเดต"}</div>`:"").join("");
+  const bk=bi(it),btrack=BST.map((s,j)=>`<div class="step ${j<bk?"done":""}"><b>${s}</b>${j<bk?"&#10003; "+fmtD(j?it.billRecvDate:it.billBackDate):"ยังไม่อัปเดต"}</div>`).join("");
   box.innerHTML=`<div class="panel">
-    ${isCust()?`<button type="button" class="btn" style="margin-bottom:12px" onclick="showTab('list')">&larr; กลับไปรายการทั้งหมด</button>`:""}<div class="card-head"><span class="code">${esc(code)}</span><div class="row" style="align-items:center">${pill(it.status)}<button type="button" class="btn staff" id="edit-open">แก้ไขข้อมูล</button></div></div>
+    ${isCust()?`<button type="button" class="btn" style="margin-bottom:12px" onclick="showTab('list')">&larr; กลับไปรายการทั้งหมด</button>`:""}<div class="card-head"><span class="code">${esc(code)}</span><div class="row" style="align-items:center">${pill(it.status)}${bpill(it)}<button type="button" class="btn staff" id="edit-open">แก้ไขข้อมูล</button></div></div>
     <dl class="kv">
       <div><dt>ลูกค้า (เจ้าของสินค้า)</dt><dd>${esc(it.customer||"-")}</dd></div>
       <div><dt>เลขที่บิล</dt><dd>${esc(it.billNo||"-")}</dd></div>
@@ -624,16 +634,16 @@ function renderItem(code,it,log){const box=$("item-view");box.hidden=false;
     <div class="staff">${it.issueType?`<div class="rep-box"><b>รายงานปัญหา: ${esc(it.issueType)}</b> · ${esc(it.issueCause)}${it.issueNote?` · ${esc(it.issueNote)}`:""}<br><small>โดย ${esc(it.issueBy)} · ${esc(it.issueAt)}</small></div>`:""}
       ${it.destNote?`<div class="dn-box"><b>หมายเหตุจากปลายทาง</b> · ${esc(it.destNote)}<br><small>โดย ${esc(it.destNoteBy)} · ${esc(it.destNoteAt)}</small></div>`:""}
       ${probOf(it)||it.issueType||(i>=1&&i<4)?`<div class="row" style="margin-top:10px"><button type="button" class="btn" id="item-rep">${it.issueType?"อัปเดตรายงานปัญหา":"รายงานปัญหา (ไม่ได้ขึ้นรถ / ส่งล่าช้า)"}</button></div>`:""}${i>=2&&i<4?`<div class="row" style="margin-top:8px"><button type="button" class="btn" id="item-dn">${it.destNote?"แก้หมายเหตุปลายทาง":"ใส่หมายเหตุปลายทาง (ยังไม่ได้ส่ง)"}</button></div>`:""}</div>
-    <div class="track">${track}</div>
+    <div class="track">${track}${btrack}</div>
     ${it.status===ST_FAIL?`<div class="rep-box"><b>ส่งไม่สำเร็จ</b> · ${esc(it.failReason||"-")}</div>`:""}
-    ${i<4?`<div class="staff">${nextForm(i+1,it)}${i>=2&&it.status!==ST_FAIL?failForm():""}</div>`:`<div class="notice ok" style="margin-top:16px">ส่งสินค้าสำเร็จแล้ว ${fmtD(it.deliveredDate)}</div>`}
+    ${i<4?`<div class="staff">${nextForm(i+1,it)}${i>=2&&it.status!==ST_FAIL?failForm():""}</div>`:`<div class="notice ok" style="margin-top:16px">ส่งสินค้าสำเร็จแล้ว ${fmtD(it.deliveredDate)}${bk?` · ${BST[bk-1]} ${fmtD(bk===1?it.billBackDate:it.billRecvDate)}`:""}</div>${bk<2?`<div class="staff">${nextForm(7+bk,it)}</div>`:""}`}
     <details id="edit-det" class="staff"><summary>แก้ไขข้อมูลบิล (กรณีคีย์ผิด) / เปลี่ยนสถานะ</summary>${editForm(it,false)}</details>
     <details><summary>ประวัติ (${log.length})</summary><ul class="hist">${log.map(x=>`<li><b>${esc(x.action)}</b> ${esc(x.detail)} · ${esc(x.at)}${x.by?" · "+esc(x.by):""}</li>`).join("")||"<li>ยังไม่มีประวัติ</li>"}</ul></details>
     <div class="item-photo staff"><div class="item-photo-img">${it.photo?"<span class=\"sub\">กำลังโหลดรูป...</span>":""}</div>
       <div class="row"><button type="button" class="btn item-photo-btn">${it.photo?"ถ่ายรูปใหม่แทน":"ถ่ายรูปแนบกับป้ายนี้"}</button><input type="file" class="hidden-file item-photo-input" accept="image/*" capture="environment" tabindex="-1"></div></div>
     <div class="row staff" style="margin-top:14px"><a class="btn" target="_blank" rel="noopener" href="${esc(API_URL+"?codes="+code)}">พิมพ์ป้ายใบนี้ซ้ำ</a><button type="button" class="btn" id="item-del" style="color:var(--danger)">ลบรายการนี้</button></div>
   </div>`;
-  if(i<4)bindNext(code,i+1);if($("fail-form"))bindFail(code);bindEdit(code,false,it);bindPhoto(code,it);$("edit-open").onclick=openEdit;
+  if(i<4)bindNext(code,i+1);else if(bk<2&&$("next-form"))bindNext(code,7+bk);if($("fail-form"))bindFail(code);bindEdit(code,false,it);bindPhoto(code,it);$("edit-open").onclick=openEdit;
   if($("item-rep"))$("item-rep").onclick=()=>openReport(it,()=>lookup(code));
   if($("item-dn"))$("item-dn").onclick=()=>openDestNote(it,()=>lookup(code));
   $("item-del").onclick=async()=>{if(await delItems([it],"ลบจากหน้าข้อมูลบิล")){$("item-view").hidden=true;$("item-view").innerHTML=""}}}
@@ -678,17 +688,21 @@ function nextForm(k,it){const f={
   1:`<label class="f">วันที่รับเข้า<input id="n-date" type="date" value="${today()}"></label><label class="f">จำนวนที่รับจริง<input id="n-qty" type="number" step="any" value="${esc(it.qty)}"></label>`,
   2:`<label class="f">เลขเที่ยว<input id="n-trip" value="${esc(it.trip)}"></label><label class="f">วันที่ออกรถ<input id="n-date" type="date" value="${today()}"></label>`,
   3:`<label class="f">วันที่ถึงปลายทาง<input id="n-date" type="date" value="${today()}"></label>`,
-  4:`<label class="f">วันที่ส่งสำเร็จ<input id="n-date" type="date" value="${today()}"></label><label class="f">ผู้รับสินค้า<input id="n-recv"></label>`}[k];
-  return `<form class="next" id="next-form"><h3>ขั้นตอนถัดไป: ${ST[k]}</h3><div class="grid">${f}</div><div class="row" style="margin-top:12px"><button class="btn primary big" type="submit" style="flex:1">บันทึก "${ST[k]}"</button></div></form>`}
+  4:`<label class="f">วันที่ส่งสำเร็จ<input id="n-date" type="date" value="${today()}"></label><label class="f">ผู้รับสินค้า<input id="n-recv"></label>`,
+  7:`<label class="f">วันที่ส่งบิลกลับ<input id="n-date" type="date" value="${today()}"></label>`,
+  8:`<label class="f">วันที่รับบิล<input id="n-date" type="date" value="${today()}"></label>`}[k];
+  return `<form class="next" id="next-form"><h3>ขั้นตอนถัดไป: ${modeName(k)}</h3><div class="grid">${f}</div><div class="row" style="margin-top:12px"><button class="btn primary big" type="submit" style="flex:1">บันทึก "${modeName(k)}"</button></div></form>`}
 function stepPatch(k,v){k=+k;
+  if(k===7)return {billStatus:BST[0],billBackDate:v.date};
+  if(k===8)return {billStatus:BST[1],billRecvDate:v.date};
   if(k===1){const p={status:ST[1],receivedDate:v.date};if(v.qty!=null&&v.qty!=="")p.qty=v.qty;return p}
   if(k===2){if(!v.trip||!v.trip.trim())throw new Error("กรอกเลขเที่ยวก่อน");return {status:ST[2],trip:v.trip.trim().toUpperCase(),shipDate:v.date}}
   if(k===3)return {status:ST[3],arrivedDate:v.date};
   if(k===4){const p={status:ST[4],deliveredDate:v.date};if(v.recv)p.receiver=v.recv.trim();return p}
   if(k===5){if(!v.fail)throw new Error("เลือกสาเหตุส่งไม่สำเร็จก่อน");const p={status:ST_FAIL,failReason:v.fail};if(v.note&&v.note.trim())p.note=v.note.trim();return p}}
 function bindNext(code,k){$("next-form").addEventListener("submit",async e=>{e.preventDefault();const g=id=>$(id)?$(id).value:undefined;const btn=e.target.querySelector("button");btn.disabled=true;
-  try{await api("apiSave",code,stepPatch(k,{date:g("n-date")||today(),qty:g("n-qty"),trip:g("n-trip"),ttype:g("n-ttype"),driver:g("n-driver"),recv:g("n-recv")}),ST[k],NAME,true);
-    toast(`${code} → ${ST[k]}`);await lookup(code)}catch(err){btn.disabled=false;toast(err.message)}})}
+  try{await api("apiSave",code,stepPatch(k,{date:g("n-date")||today(),qty:g("n-qty"),trip:g("n-trip"),ttype:g("n-ttype"),driver:g("n-driver"),recv:g("n-recv")}),modeName(k),NAME,true);
+    toast(`${code} → ${modeName(k)}`);await lookup(code)}catch(err){btn.disabled=false;toast(err.message)}})}
 
 function failForm(){return `<details class="next" style="margin-top:10px"><summary>ส่งไม่สำเร็จ? บันทึกสาเหตุ</summary><form id="fail-form" class="grid" style="margin-top:10px">
   <label class="f">สาเหตุส่งไม่สำเร็จ<select id="f-why" required><option value="">-- เลือก --</option>${FAIL_REASONS.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>
@@ -716,7 +730,10 @@ function editForm(it,isNew){if(typeof fillLabelLists==="function")fillLabelLists
     <label class="f">วันที่ออกรถ<input id="e-ship" type="date" value="${esc(it.shipDate)}"></label>
     <label class="f">วันที่ถึง<input id="e-arr" type="date" value="${esc(it.arrivedDate)}"></label>
     <label class="f">วันที่ส่งสำเร็จ<input id="e-del" type="date" value="${esc(it.deliveredDate)}"></label>
-    <label class="f">ผู้รับสินค้า<input id="e-recv" value="${esc(it.receiver)}"></label>`}
+    <label class="f">ผู้รับสินค้า<input id="e-recv" value="${esc(it.receiver)}"></label>
+    <label class="f">บิลกลับ (หลังส่งสำเร็จ)<select id="e-bill-st"><option value="">ยังไม่ส่งบิลกลับ</option>${BST.map(s=>`<option ${s===it.billStatus?"selected":""}>${s}</option>`).join("")}</select></label>
+    <label class="f">วันที่ส่งบิลกลับ<input id="e-bback" type="date" value="${esc(it.billBackDate)}"></label>
+    <label class="f">วันที่รับบิล<input id="e-brecv" type="date" value="${esc(it.billRecvDate)}"></label>`}
     <label class="f wide">หมายเหตุ<textarea id="e-note">${esc(it.note)}</textarea></label>
   </div><div class="row"><button class="btn primary" type="submit">${isNew?"บันทึกรับเข้าคลัง":"บันทึกการแก้ไข"}</button></div></form>`}
 function bindEdit(code,isNew,it){$("edit-form").addEventListener("submit",async e=>{e.preventDefault();const g=id=>($(id)?$(id).value:"").trim();
@@ -726,7 +743,7 @@ function bindEdit(code,isNew,it){$("edit-form").addEventListener("submit",async 
   if(!isNew&&it){const chg=["customer","billNo","store","branch","qty","unit","planDate","desc"].filter(k=>String(it[k]||"")!==String(p[k]||""));
     if(chg.length)action="แก้ไขข้อมูล ("+chg.map(k=>({customer:"ลูกค้า",billNo:"เลขบิล",store:"ร้านค้า",branch:"สาขา",qty:"จำนวน",unit:"หน่วย",planDate:"วันนัดส่ง",desc:"ประเภทสินค้า"})[k]).join(", ")+")"}
   if(isNew){p.status=ST[1];action=ST[1];if(!p.receivedDate)p.receivedDate=today()}
-  else{Object.assign(p,{status:g("e-status"),trip:g("e-trip").toUpperCase(),shipDate:g("e-ship"),arrivedDate:g("e-arr"),deliveredDate:g("e-del"),receiver:g("e-recv")})}
+  else{Object.assign(p,{status:g("e-status"),trip:g("e-trip").toUpperCase(),shipDate:g("e-ship"),arrivedDate:g("e-arr"),deliveredDate:g("e-del"),receiver:g("e-recv"),billStatus:g("e-bill-st"),billBackDate:g("e-bback"),billRecvDate:g("e-brecv")})}
   const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;
   try{const r=await api("apiSave",code,p,action,NAME,false);
     const k=items.findIndex(x=>x.code===code);if(r&&r.item){if(k>=0)items[k]=r.item;else items.push(r.item)}
@@ -740,8 +757,8 @@ async function batchApply(code){const li=document.createElement("li");$("batch-l
     const g=id=>$(id)?$(id).value:undefined;
     const p=stepPatch(mode,{date:g("b-date")||g("b-ship")||today(),trip:g("b-trip"),ttype:g("b-ttype"),driver:g("b-driver"),recv:g("b-recv"),fail:g("b-fail"),note:g("b-note")});
     const r=await api("apiSave",code,p,modeName(mode),NAME,mode!=="1");
-    const warn=(+mode<5&&si(r.prev)>=+mode?` (เดิม: ${r.prev})`:"")+(+mode===2&&r.item.planTrip&&p.trip&&r.item.planTrip!==p.trip?` (แผนเดิม เที่ยว ${r.item.planTrip})`:"");
-    li.innerHTML=`<span class="code">${esc(code)}</span>${pill(modeName(mode))}<span>${esc((r.item.store||"ป้ายเปล่า")+(p.trip?" · เที่ยว "+p.trip:"")+warn)}</span>`;
+    const warn=(isBillMode(mode)?(r.prevBill&&BST.indexOf(r.prevBill)+7>=+mode?` (เดิม: ${r.prevBill})`:""):+mode<5&&si(r.prev)>=+mode?` (เดิม: ${r.prev})`:"")+(+mode===2&&r.item.planTrip&&p.trip&&r.item.planTrip!==p.trip?` (แผนเดิม เที่ยว ${r.item.planTrip})`:"");
+    li.innerHTML=`<span class="code">${esc(code)}</span>${isBillMode(mode)?`<span class="pill b${+mode-6}">${modeName(mode)}</span>`:pill(modeName(mode))}<span>${esc((r.item.store||"ป้ายเปล่า")+(p.trip?" · เที่ยว "+p.trip:"")+warn)}</span>`;
     beep(true);showResult(true,li.innerHTML)}
   catch(err){li.className="err";li.innerHTML=`<span class="code">${esc(code)}</span><span>${esc(err.message)}</span>`;beep(false);showResult(false,li.innerHTML)}
   batchN++;$("batch-count").textContent=`${batchN} รายการ`}
@@ -926,18 +943,20 @@ async function refreshList(){$("list-empty").hidden=false;$("list-empty").textCo
   catch(err){$("list-empty").textContent="โหลดไม่สำเร็จ: "+err.message}}
 $("refresh-btn").addEventListener("click",refreshList);
 function filtered(){const q=$("q").value.trim().toLowerCase(),qd=$("q-date").value;
-  return items.filter(it=>byCust(it)&&(filterStatus===-6?isDestPending(it):filterStatus===-5?isCutoff(it):filterStatus===-4?isMissed(it):filterStatus===-3?isDueSoon(it):filterStatus===-2?isStuck(it):filterStatus===-1?(si(it.status)<4||!!q||!!qd):si(it.status)===filterStatus)&&(!qd||it.shipDate===qd)&&(!q||[it.code,it.customer,it.billNo,it.store,it.trip,it.planTrip,it.branch,it.desc].some(v=>String(v||"").toLowerCase().includes(q))))}
-function renderList(){const vis=items.filter(byCust);const c=[0,0,0,0,0];for(const it of vis)c[si(it.status)]++;
+  return items.filter(it=>byCust(it)&&(filterStatus===-8?bi(it)===2:filterStatus===-7?bi(it)===1:filterStatus===-6?isDestPending(it):filterStatus===-5?isCutoff(it):filterStatus===-4?isMissed(it):filterStatus===-3?isDueSoon(it):filterStatus===-2?isStuck(it):filterStatus===-1?(si(it.status)<4||!!q||!!qd):si(it.status)===filterStatus)&&(!qd||it.shipDate===qd)&&(!q||[it.code,it.customer,it.billNo,it.store,it.trip,it.planTrip,it.branch,it.desc].some(v=>String(v||"").toLowerCase().includes(q))))}
+function renderList(){renderCustTiles();const vis=items.filter(byCust);const c=[0,0,0,0,0];for(const it of vis)c[si(it.status)]++;
   const nStuck=vis.filter(isStuck).length;
   $("counts").innerHTML=`<button data-s="-1" aria-pressed="${filterStatus===-1}"><small>ทั้งหมด (ยังไม่ส่งสำเร็จ)</small><strong>${vis.length-c[4]}</strong></button>`+ST.map((s,k)=>k?`<button data-s="${k}" aria-pressed="${filterStatus===k}"><small>${s}</small><strong>${c[k]}</strong></button>`:"").join("")+
     `<button class="staff" data-s="-2" aria-pressed="${filterStatus===-2}" style="color:var(--danger)"><small>ค้างโกดังเกิน ${STUCK_DAYS} วัน</small><strong>${nStuck}</strong></button>`+
     `<button class="staff" data-s="-3" aria-pressed="${filterStatus===-3}" style="color:var(--s2)"><small>ใกล้วันนัดส่ง</small><strong>${vis.filter(isDueSoon).length}</strong></button>`+
     `<button class="staff" data-s="-4" aria-pressed="${filterStatus===-4}" style="color:var(--danger)"><small>ตกเที่ยวรถ</small><strong>${vis.filter(isMissed).length}</strong></button>`+
     `<button class="staff" data-s="-5" aria-pressed="${filterStatus===-5}" style="color:var(--s2)"><small>ตัดรอบ ${CUTOFF_HOUR}:00 ยังไม่ขึ้นรถ</small><strong>${vis.filter(isCutoff).length}</strong></button>`+
-    `<button class="staff" data-s="-6" aria-pressed="${filterStatus===-6}" style="color:var(--danger)"><small>ส่งไม่สำเร็จ (หมายเหตุปลายทาง)</small><strong>${vis.filter(isDestPending).length}</strong></button>`;
+    `<button class="staff" data-s="-6" aria-pressed="${filterStatus===-6}" style="color:var(--danger)"><small>ส่งไม่สำเร็จ (หมายเหตุปลายทาง)</small><strong>${vis.filter(isDestPending).length}</strong></button>`+
+    `<button data-s="-7" aria-pressed="${filterStatus===-7}" style="color:var(--b1)"><small>ส่งบิลกลับ</small><strong>${vis.filter(it=>bi(it)===1).length}</strong></button>`+
+    `<button data-s="-8" aria-pressed="${filterStatus===-8}" style="color:var(--b2)"><small>รับบิล</small><strong>${vis.filter(it=>bi(it)===2).length}</strong></button>`;
   showStuck();showDue();
   const rows=filtered();if(filterStatus===-3)rows.sort((a,b)=>daysUntil(a.planDate)-daysUntil(b.planDate));
-  $("tbody").innerHTML=rows.slice(0,500).map(it=>`<tr data-code="${esc(it.code)}"><td class="staff">${si(it.status)<2?`<input type="checkbox" class="t-chk" value="${esc(it.code)}" style="width:auto"${selCodes.has(it.code)?" checked":""}>`:""}</td><td class="code">${esc(it.code)}${isMissed(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ตกเที่ยว ${esc(it.planTrip)}</span>`:""}</td><td>${pill(it.status)}${isDestPending(it)?`<br><small class="staff" style="color:var(--danger)" title="${esc(it.destNote)}">ส่งไม่สำเร็จ: ${esc(it.destNote)}</small>`:""}</td><td class="ell" title="${esc(it.customer)}">${custTag(it.customer)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td><td>${esc(it.qty)} ${esc(it.unit)}</td><td>${fmtD(it.receivedDate)}${isStuck(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ค้าง ${daysSince(it.receivedDate||it.createdAt)} วัน</span>`:""}</td><td>${esc(it.trip)}${!it.trip&&it.planTrip?`<span style="color:var(--muted)">แผน ${esc(it.planTrip)}</span>`:""}</td><td>${fmtD(it.shipDate)}</td><td>${fmtD(it.arrivedDate)}</td><td>${fmtD(it.planDate)}${duePill(it)}</td><td>${fmtD(it.deliveredDate)}</td><td class="staff"><button type="button" class="btn t-edit" style="padding:4px 10px">แก้ไข</button></td></tr>`).join("");
+  $("tbody").innerHTML=rows.slice(0,500).map(it=>`<tr data-code="${esc(it.code)}"><td class="staff">${si(it.status)<2?`<input type="checkbox" class="t-chk" value="${esc(it.code)}" style="width:auto"${selCodes.has(it.code)?" checked":""}>`:""}</td><td class="code">${esc(it.code)}${isMissed(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ตกเที่ยว ${esc(it.planTrip)}</span>`:""}</td><td>${pill(it.status)}${bi(it)?"<br>"+bpill(it):""}${isDestPending(it)?`<br><small class="staff" style="color:var(--danger)" title="${esc(it.destNote)}">ส่งไม่สำเร็จ: ${esc(it.destNote)}</small>`:""}</td><td class="ell" title="${esc(it.customer)}">${custTag(it.customer)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td><td>${esc(it.qty)} ${esc(it.unit)}</td><td>${fmtD(it.receivedDate)}${isStuck(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ค้าง ${daysSince(it.receivedDate||it.createdAt)} วัน</span>`:""}</td><td>${esc(it.trip)}${!it.trip&&it.planTrip?`<span style="color:var(--muted)">แผน ${esc(it.planTrip)}</span>`:""}</td><td>${fmtD(it.shipDate)}</td><td>${fmtD(it.arrivedDate)}</td><td>${fmtD(it.planDate)}${duePill(it)}</td><td>${fmtD(it.deliveredDate)}</td><td class="staff"><button type="button" class="btn t-edit" style="padding:4px 10px">แก้ไข</button></td></tr>`).join("");
   $("list-empty").hidden=rows.length>0;$("list-empty").textContent=items.length?"ไม่พบรายการตามเงื่อนไข":"ยังไม่มีสินค้า เริ่มจากแท็บ สร้างป้าย QR";fitList()}
 // ให้กรอบตารางสูงพอดีจอ (นับจากตำแหน่งตารางเมื่อหน้าอยู่บนสุด) จะได้เลื่อนเฉพาะตาราง
 function fitList(){const v=$("view-list"),tb=v&&v.querySelector(".tablebox");if(!tb||v.hidden)return;
@@ -989,10 +1008,10 @@ async function refreshDash(){if(items.length)renderDash();else{$("d-empty").hidd
   catch(err){$("d-empty").hidden=false;$("d-empty").textContent="โหลดไม่สำเร็จ: "+err.message}}
 // การ์ดเลือกลูกค้าบนแดชบอร์ด (ใช้ค่าเดียวกับตัวกรองลูกค้าในแท็บรายการ)
 function renderCustTiles(){const from=dashFrom(),opts=[["","ทุกลูกค้า"],["0",CUSTS[0].name],["1",CUSTS[1].name]];
-  $("d-custs").innerHTML=opts.map(([v,n])=>{const its=items.filter(it=>!v||String(custIdx(it.customer))===v),open=its.filter(it=>si(it.status)<4).length,
+  const html=opts.map(([v,n])=>{const its=items.filter(it=>!v||String(custIdx(it.customer))===v),open=its.filter(it=>si(it.status)<4).length,
     bad=its.filter(it=>probOf(it,from)||isDestPending(it)).length;
-    return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("")}
-$("d-custs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;custF=b.dataset.v;document.querySelectorAll(".cust-f").forEach(y=>y.value=custF);renderList();renderDash()});
+    return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("");for(const id of ["d-custs","l-custs"])$(id).innerHTML=html}
+for(const id of ["d-custs","l-custs"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;custF=b.dataset.v;document.querySelectorAll(".cust-f").forEach(y=>y.value=custF);renderList();renderDash()});
 function renderDash(){renderCustTiles();const from=dashFrom(),t=today(),mk=()=>({wh:0,tr:0,dl:0,wp:0,ot:0,nl:0,lt:0,nf:0,un:0}),rows={},probs=[];
   for(const b of BRANCHES)rows[b]=mk();
   for(const it of items.filter(byCust)){const b=branchOf(it),r=rows[b]=rows[b]||mk(),s=si(it.status),dd=d10(it.deliveredDate);
