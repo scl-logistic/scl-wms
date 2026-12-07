@@ -299,7 +299,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--surface-2)}
         <button class="btn" type="button" id="r-print">พิมพ์ใบรับสินค้า บิลที่เลือก</button>
         <input type="file" id="r-file" class="hidden-file" accept=".xlsx,.xls" tabindex="-1">
       </div>
-      <p class="sub" style="margin:0">ไฟล์แบบ "ขนส่งภาคเหนือ ใส่ราคา" (เลขที่บิล, สถานที่ส่งสินค้า, เบอร์โทร, รายละเอียด, จำนวน, หน่วย, ราคา/หน่วย, จำนวนเงิน) ระบบจับคู่กับบิลในระบบด้วยเลขที่บิล · พิมพ์ทีละบิลได้จากหน้าข้อมูลบิล</p>
+      <p class="sub" style="margin:0">ไฟล์แบบ "ขนส่งภาคเหนือ ใส่ราคา" (เลขที่บิล, สถานที่ส่งสินค้า, เบอร์โทร, รายละเอียด, จำนวน, หน่วย, ราคา/หน่วย, จำนวนเงิน) อัปไฟล์แล้วพิมพ์ใบรับสินค้าได้ครบทุกบิลในไฟล์ทันที (บิลที่มีป้ายในระบบจะบันทึกราคาไว้ด้วย) · พิมพ์ทีละบิลได้จากหน้าข้อมูลบิล</p>
       <div id="r-msg" hidden></div>
     </div>
     <div class="row">
@@ -580,17 +580,23 @@ function rcptPhone(v){let p=String(v==null?"":v).trim();if(/^[0-9]{9}$/.test(p)&
 function parseRcpt(aoa){const hi=aoa.findIndex(r=>r.some(c=>/เลขที่บิล/.test(String(c))));if(hi<0)throw new Error('ไม่พบหัวคอลัมน์ "เลขที่บิล" ในไฟล์');
   const H=aoa[hi].map(c=>String(c).replace(/\s+/g,"")),col=f=>H.findIndex(f);
   const C={bill:col(h=>/เลขที่บิล/.test(h)),place:col(h=>/สถานที่ส่ง|ผู้รับ|ร้านค้า/.test(h)),phone:col(h=>/เบอร์|โทร/.test(h)),desc:col(h=>/รายละเอียด/.test(h)),
-    qty:col(h=>h==="จำนวน"),unit:col(h=>h==="หน่วย"),price:col(h=>/ราคา\/หน่วย/.test(h)),amt:col(h=>/จำนวนเงิน/.test(h)),total:col(h=>/^ราคา(\(บาท\))?$/.test(h))};
+    qty:col(h=>h==="จำนวน"),unit:col(h=>h==="หน่วย"),price:col(h=>/ราคา\/หน่วย/.test(h)),amt:col(h=>/จำนวนเงิน/.test(h)),total:col(h=>/^ราคา(\(บาท\))?$/.test(h)),prov:col(h=>/จังหวัด/.test(h))};
   if(C.bill<0||C.qty<0||C.unit<0||C.amt<0)throw new Error("ไฟล์ต้องมีคอลัมน์ เลขที่บิล, จำนวน, หน่วย, จำนวนเงิน");
-  const g=(r,k)=>C[k]<0?"":String(r[C[k]]==null?"":r[C[k]]).trim(),out=[],skip=[];let cur=null;
-  for(const r of aoa.slice(hi+1)){const b=g(r,"bill");
-    if(/^[A-Za-z]*[0-9]+-?[0-9]{3,}\.?$/.test(b)){cur={billNo:b.replace(/\.$/,""),name:g(r,"place"),phone:rcptPhone(g(r,"phone")),addr:"",lines:[],total:g(r,"total"),pay:"เงินสด"};out.push(cur)}
+  const g=(r,k)=>C[k]<0?"":String(r[C[k]]==null?"":r[C[k]]).trim(),out=[],skip=[];let cur=null,prov="";
+  for(const r of aoa.slice(hi+1)){const b=g(r,"bill");if(g(r,"prov"))prov=g(r,"prov");
+    if(/^[A-Za-z]*[0-9]+-?[0-9]{3,}\.?$/.test(b)){cur={billNo:b.replace(/\.$/,""),prov,name:g(r,"place"),phone:rcptPhone(g(r,"phone")),addr:"",lines:[],total:g(r,"total"),pay:"เงินสด"};out.push(cur)}
     else if(b){cur=null;skip.push(b+(g(r,"place")?" "+g(r,"place"):""));continue}
     else if(cur&&!cur.addr&&g(r,"place"))cur.addr=g(r,"place").replace(/\s+/g," ");
     if(cur&&g(r,"qty")&&g(r,"unit")&&(g(r,"amt")||g(r,"price"))){const amt=g(r,"amt")||String((rcptNum(g(r,"qty"))||0)*(rcptNum(g(r,"price"))||0));
       cur.lines.push({desc:g(r,"desc"),qty:g(r,"qty"),unit:g(r,"unit"),price:g(r,"price"),amt})}}
   out.forEach(x=>{x.amount=x.lines.length?String(x.lines.reduce((a,l)=>a+(rcptNum(l.amt)||0),0)):String(rcptNum(x.total)==null?"":rcptNum(x.total))});
   out.skipped=skip;return out}
+/* ใบรับสินค้าจากไฟล์: ทุกบิลในไฟล์ บิลที่มีป้ายในระบบใช้ข้อมูลระบบประกอบ บิลที่ไม่มีใช้ข้อมูลจากไฟล์ล้วน */
+const rcptKey=b=>String(b||"").trim().toUpperCase().replace(/\s+/g,"").replace(/\.$/,"");
+function rcptFromFile(rows){const sys={};for(const it of items)if(it.billNo&&!sys[rcptKey(it.billNo)])sys[rcptKey(it.billNo)]=it;
+  return rows.map(x=>{const it=sys[rcptKey(x.billNo)];
+    return Object.assign(it?{...it}:{code:"",billNo:x.billNo,branch:x.prov,customer:CUSTS[1].name,status:""},
+      {store:x.name||(it&&it.store)||"",rcptPhone:x.phone,rcptAddr:x.addr,rcptLines:JSON.stringify(x.lines),rcptAmount:x.amount,rcptPay:x.pay,rcptAt:"file"})})}
 function rcptLinesOf(it){let L=[];try{L=JSON.parse(it.rcptLines||"[]")}catch(e){L=[]}return Array.isArray(L)?L:[]}
 function rcptOne(it,printed){const ok=!!it.rcptAt,L=ok?rcptLinesOf(it):[],pay=ok?(it.rcptPay||"เงินสด"):"",eta=it.planDate?fmtD(it.planDate):"—";
   const addr=ok?it.rcptAddr||"":"",t=(addr.match(/ต\.\s*([^\s]+)/)||[])[1],a=(addr.match(/อ\.\s*([^\s]+)/)||[])[1];
@@ -600,14 +606,14 @@ function rcptOne(it,printed){const ok=!!it.rcptAt,L=ok?rcptLinesOf(it):[],pay=ok
   return `<section class="rc"><header><div><div class="co">${esc(RCPT_CO.name)}</div>${RCPT_CO.addr.map(x=>`<div class="ad">${esc(x)}</div>`).join("")}</div>
     <div class="tt"><b>ใบรับสินค้า</b><div>Goods Receipt</div><div>สำหรับลูกค้า / ฝ่ายบัญชี</div><div>พิมพ์เมื่อ ${esc(printed)}</div></div></header>
   <div class="bn"><div><small>เลขที่บิล / รหัสติดตาม</small><div class="box">${esc(it.billNo||it.code)}</div></div><div class="r"><small>สาขาปลายทาง</small><div class="br">${esc(it.branch||"-")}</div></div></div>
-  <div class="pp"><div class="card"><h4>ผู้ส่ง</h4><dl><dt>ชื่อผู้ส่ง</dt><dd>${esc(sender)}</dd><dt>ต้นทาง</dt><dd>${esc(RCPT_CO.origin)}</dd><dt>วันที่ส่ง</dt><dd>${esc(fmtD(it.receivedDate||String(it.createdAt||"").slice(0,10)))}</dd></dl></div>
+  <div class="pp"><div class="card"><h4>ผู้ส่ง</h4><dl><dt>ชื่อผู้ส่ง</dt><dd>${esc(sender)}</dd><dt>ต้นทาง</dt><dd>${esc(RCPT_CO.origin)}</dd><dt>วันที่ส่ง</dt><dd>${it.receivedDate||it.createdAt?esc(fmtD(it.receivedDate||String(it.createdAt).slice(0,10))):"......../......../........"}</dd></dl></div>
     <div class="card"><h4>ผู้รับ</h4><dl><dt>ชื่อผู้รับ</dt><dd>${esc(it.store||"-")} ${esc(ok?it.rcptPhone:"")}</dd><dt>ปลายทาง</dt><dd>${esc(dest)}</dd><dt>ที่อยู่นัดรับ</dt><dd>${esc(addr||"-")}</dd></dl></div></div>
   <table><thead><tr><th style="width:30%">รายการ</th><th>จำนวน</th><th>ประเภทการชำระ</th><th>กำหนดส่งโดยประมาณ</th><th class="n">ราคา<br>สินค้า</th></tr></thead><tbody>${rows}
     <tr class="tot"><td colspan="4">รวมเป็นเงิน</td><td class="n">${ok?rcptMoney(it.rcptAmount):""}<br>บาท</td></tr></tbody></table>
   <div class="rm"><b>หมายเหตุ</b> ${esc(it.note||"")}</div>
   <div class="sg">${["ผู้ส่งสินค้า","พนักงานขนส่ง","ผู้รับสินค้า"].map(x=>`<div><div class="ln"></div>${x}<br><small>วันที่ ......../......../........</small></div>`).join("")}</div>
-  <div class="ft">ตรวจสอบสถานะได้ที่ ${esc(RCPT_CO.track+it.code)} · สอบถาม/ติดตามสินค้า โทร. <b>${esc(RCPT_CO.tel)}</b></div>
-  <div class="st">สถานะล่าสุดขณะพิมพ์: ${esc(it.status||ST[0])}${it.trip?" · เที่ยว "+esc(it.trip):""} · รหัสป้าย ${esc(it.code)}</div></section>`}
+  <div class="ft">${it.code?`ตรวจสอบสถานะได้ที่ ${esc(RCPT_CO.track+it.code)} · `:""}สอบถาม/ติดตามสินค้า โทร. <b>${esc(RCPT_CO.tel)}</b></div>
+  ${it.code?`<div class="st">สถานะล่าสุดขณะพิมพ์: ${esc(it.status||ST[0])}${it.trip?" · เที่ยว "+esc(it.trip):""} · รหัสป้าย ${esc(it.code)}</div>`:""}</section>`}
 const RCPT_CSS=`@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,"Leelawadee UI",sans-serif;color:#111;font-size:9.5pt}
 .bar{padding:10px 14px;border-bottom:1px solid #ccc;display:flex;gap:10px;align-items:center}.bar button{font:inherit;font-weight:bold;padding:8px 16px;border-radius:6px;border:1px solid #1d5ea8;background:#1d5ea8;color:#fff;cursor:pointer}
 .rc{height:140mm;padding:2.5mm 2mm;border-bottom:1px dashed #999;overflow:hidden;break-inside:avoid;page-break-inside:avoid}.rc:nth-of-type(2n){border-bottom:none;break-after:page;page-break-after:always}
@@ -633,11 +639,14 @@ $("r-file").addEventListener("change",async e=>{const f=e.target.files&&e.target
   try{note(m,"กำลังอ่านไฟล์...","");await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
     const rows=parseRcpt(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:true}));
     if(!rows.length)throw new Error("ไม่พบบิลในไฟล์");const sum=rows.reduce((a,x)=>a+(rcptNum(x.amount)||0),0);
-    if(!confirm(`พบ ${rows.length} บิล ค่าขนส่งรวม ${rcptMoney(sum)} บาท\n${rows.skipped.length?`ข้าม ${rows.skipped.length} แถวที่ไม่มีเลขที่บิล: ${rows.skipped.slice(0,5).join(", ")}\n`:""}นำเข้าราคา เบอร์โทร และที่อยู่ ให้บิลที่เลขที่บิลตรงกันในระบบ?\n(บิลที่เคยนำเข้าแล้วจะถูกแทนที่ด้วยข้อมูลใหม่)`))return note(m,"");
-    note(m,`กำลังบันทึก ${rows.length} บิล...`,"");
-    const r=await api("apiImportReceipt",rows.map(x=>({billNo:x.billNo,phone:x.phone,addr:x.addr,lines:x.lines,amount:x.amount,pay:x.pay})),NAME);
-    m.className="notice ok";m.hidden=false;m.innerHTML=`นำเข้าราคาแล้ว ${r.n} ป้าย${r.notFound.length?`<br><span style="color:var(--danger)">ไม่พบในระบบ ${r.notFound.length} บิล: ${esc(r.notFound.slice(0,40).join(", "))}${r.notFound.length>40?" ...":""}</span>`:""}${r.n?`<div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="r-print-new">พิมพ์ใบรับสินค้า ${r.n} ป้ายที่นำเข้า</button></div>`:""}`;
-    await reloadList();if($("r-print-new")){const cs=new Set(r.codes);$("r-print-new").onclick=()=>printRcpt(items.filter(x=>cs.has(x.code)))}}
+    if(!confirm(`พบ ${rows.length} บิล ค่าขนส่งรวม ${rcptMoney(sum)} บาท\n${rows.skipped.length?`ข้าม ${rows.skipped.length} แถวที่ไม่มีเลขที่บิล: ${rows.skipped.slice(0,5).join(", ")}\n`:""}\nระบบจะบันทึกราคาให้บิลที่มีป้ายในระบบ แล้วเตรียมพิมพ์ใบรับสินค้าครบทุกบิลในไฟล์\n(บิลที่เคยนำเข้าแล้วจะถูกแทนที่ด้วยข้อมูลใหม่)`))return note(m,"");
+    note(m,`กำลังบันทึก ${rows.length} บิล...`,"");let r=null,saveErr="";
+    try{r=await api("apiImportReceipt",rows.map(x=>({billNo:x.billNo,phone:x.phone,addr:x.addr,lines:x.lines,amount:x.amount,pay:x.pay})),NAME);await reloadList()}catch(err){saveErr=err.message}
+    const list=rcptFromFile(rows),inSys=list.filter(x=>x.code).length;
+    m.className="notice "+(saveErr?"err":"ok");m.hidden=false;
+    m.innerHTML=`พร้อมพิมพ์ใบรับสินค้า <b>${list.length} บิล</b> · ค่าขนส่งรวม ${rcptMoney(sum)} บาท<br><small>มีป้ายในระบบ ${inSys} บิล (บันทึกราคาแล้ว ${r?r.n:0} ป้าย) · ยังไม่มีป้าย ${list.length-inSys} บิล (พิมพ์จากข้อมูลในไฟล์)${saveErr?` · <span style="color:var(--danger)">บันทึกราคาเข้าระบบไม่สำเร็จ: ${esc(saveErr)}</span>`:""}</small>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="r-print-file">พิมพ์ใบรับสินค้าทุกบิลในไฟล์ (${list.length} บิล)</button></div>`;
+    $("r-print-file").onclick=()=>printRcpt(list)}
   catch(err){note(m,"นำเข้าไม่สำเร็จ: "+err.message,"err")}});
 $("r-print").addEventListener("click",()=>printRcpt(items.filter(x=>selCodes.has(x.code))));
 /* ---------- ลบรายการ ---------- */
