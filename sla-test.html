@@ -52,8 +52,9 @@ textarea{min-height:56px;resize:vertical}
 #l-cust-seg button[data-c="0"]{border-color:var(--cp);color:var(--cp)}#l-cust-seg button[data-c="1"]{border-color:var(--cn);color:var(--cn)}
 #l-cust-seg button[data-c="0"][aria-pressed="true"]{background:var(--cp);color:#fff}#l-cust-seg button[data-c="1"][aria-pressed="true"]{background:var(--cn);color:#fff}
 #l-custs{margin-bottom:2px}.ctiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.ctile{text-align:left;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}.ctile[aria-pressed="true"]{border:2px solid var(--ink);padding:11px 13px}.ctile b{display:block;font-size:16px;margin-bottom:4px}.ctile small{display:block;color:var(--muted);font-size:13px}.ctile .bad{color:var(--danger)}
-.ctile[data-v="0"]{border-left:6px solid var(--cp)}.ctile[data-v="1"]{border-left:6px solid var(--cn)}.ctile[data-v="0"] b{color:var(--cp)}.ctile[data-v="1"] b{color:var(--cn)}
-.ctile[data-v="0"][aria-pressed="true"]{background:var(--tcp);border-color:var(--cp);border-left-width:6px}.ctile[data-v="1"][aria-pressed="true"]{background:var(--tcn);border-color:var(--cn);border-left-width:6px}
+.ctile[data-v="0"]{background:var(--tcp);border-color:var(--cp)}.ctile[data-v="1"]{background:var(--tcn);border-color:var(--cn)}.ctile[data-v="0"] b{color:var(--cp)}.ctile[data-v="1"] b{color:var(--cn)}
+.ctile[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}.ctile[data-v="0"][aria-pressed="true"]{background:var(--cp);border-color:var(--cp)}.ctile[data-v="1"][aria-pressed="true"]{background:var(--cn);border-color:var(--cn)}
+.ctile[aria-pressed="true"] b,.ctile[aria-pressed="true"] small{color:#fff!important}.ctile[aria-pressed="true"] small.bad{font-weight:700}
 .code{font-family:var(--f-mono);font-weight:600;letter-spacing:.03em}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -1076,7 +1077,7 @@ async function refreshDash(){if(items.length)renderDash();else{$("d-empty").hidd
 function renderCustTiles(){const from=dashFrom(),opts=[["","ทุกลูกค้า"],["0",CUSTS[0].name],["1",CUSTS[1].name]];
   const html=opts.map(([v,n])=>{const its=items.filter(it=>!v||String(custIdx(it.customer))===v),open=its.filter(it=>si(it.status)<4).length,
     bad=its.filter(it=>probOf(it,from)||isDestPending(it)).length;
-    return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("");for(const id of ["d-custs","l-custs"])$(id).innerHTML=html}
+    return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("");for(const id of ["d-custs","l-custs"])$(id).innerHTML=html;if($("rcpt-panel"))$("rcpt-panel").style.display=custF==="0"?"none":""}
 for(const id of ["d-custs","l-custs"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;custF=b.dataset.v;document.querySelectorAll(".cust-f").forEach(y=>y.value=custF);renderList();renderDash()});
 function renderDash(){renderCustTiles();const from=dashFrom(),t=today(),mk=()=>({wh:0,tr:0,dl:0,wp:0,ot:0,nl:0,lt:0,nf:0,un:0}),rows={},probs=[];
   for(const b of BRANCHES)rows[b]=mk();
