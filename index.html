@@ -428,7 +428,7 @@ $("gate-form").addEventListener("submit",async e=>{e.preventDefault();PIN=$("g-p
   $("g-btn").disabled=true;
   try{setRole(await api("apiCheck"));store("scl_pin",PIN);store("scl_name",NAME);enter()}
   catch(err){note($("g-msg"),err.message,"err")}finally{$("g-btn").disabled=false}});
-function enter(){$("gate").hidden=true;$("who").innerHTML=`${isCust()?`<span class="cust-tag">ลูกค้า · ${esc(CUST)}</span> `:""}${BR?`<span class="cust-tag">สาขา${esc(BR)}</span> `:""}${!BR&&!TK&&!isCust()?`<span class="cust-tag">ผู้ดูแลระบบ</span> `:""}${esc(NAME)}<button type="button" id="logout">ออก</button>`;
+function enter(){$("gate").hidden=true;$("who").innerHTML=`${isCust()?`<span class="cust-tag">ลูกค้า · ${esc(CUST)}</span> `:""}${BR?`<span class="cust-tag" title="${esc(BRS.join(", "))}">สาขา${esc(BR)}${BRS.length>1?` +${BRS.length-1} จังหวัด`:""}</span> `:""}${!BR&&!TK&&!isCust()?`<span class="cust-tag">ผู้ดูแลระบบ</span> `:""}${esc(NAME)}<button type="button" id="logout">ออก</button>`;
   $("logout").onclick=()=>{store("scl_pin",null);location.reload()};
   if(isCust()&&!START_CODE)showTab("list");
   if(START_CODE&&CODE_RE.test(START_CODE)){setMode("view");lookup(START_CODE)}
@@ -436,15 +436,15 @@ function enter(){$("gate").hidden=true;$("who").innerHTML=`${isCust()?`<span cla
   setInterval(()=>api("apiList").then(l=>{items=l;showStuck();showDue();popAlerts(false)}).catch(()=>{}),5*60*1000)}
 (async()=>{const p=load("scl_pin"),n=load("scl_name");if(p&&n){PIN=p;NAME=n;try{setRole(await api("apiCheck"));enter()}catch(e){PIN=""}}})();
 /* ---------- สิทธิ์: พนักงาน / ลูกค้า (ดูอย่างเดียว) ---------- */
-let ROLE="staff",CUST="",BR="",TK=false;
+let ROLE="staff",CUST="",BR="",BRS=[],TK=false;
 /* สาขา: กดได้เฉพาะ ถึงปลายทาง/ส่งสำเร็จ ของบิลสาขาตัวเองที่ขึ้นรถแล้ว (ขึ้นรถ/สร้าง QR = แผนกติดตาม) */
 const brKey=s=>String(s||"").replace(/\s+/g,"").replace(/^สาขา/,"");
 function brBlock(i,it){if(TK&&(i>=2||it.status==="ส่งไม่สำเร็จ"))return `<div class="notice" style="margin-top:16px"><b>บิลนี้ขึ้นรถแล้ว</b> ต่อจากนี้สาขาเป็นผู้อัปเดตสถานะ<br>แผนกติดตามอัปเดตเหตุผลได้ที่ปุ่ม "รายงานปัญหา" / "หมายเหตุปลายทาง" ด้านบน</div>`;if(!BR)return "";
-  if(brKey(it.branch)!==BR)return `<div class="notice err" style="margin-top:16px">บิลนี้เป็นของสาขา${esc(it.branch||" (ไม่ระบุ)")} สาขา${esc(BR)}บันทึกสถานะไม่ได้ ถ้าสินค้ามาถึงสาขาคุณ กด "รายงานปัญหา" เพื่อแจ้งแผนกติดตาม</div>`;
+  if(!BRS.includes(brKey(it.branch)))return `<div class="notice err" style="margin-top:16px">บิลนี้เป็นของสาขา${esc(it.branch||" (ไม่ระบุ)")} สาขา${esc(BR)}บันทึกสถานะไม่ได้ ถ้าสินค้ามาถึงสาขาคุณ กด "รายงานปัญหา" เพื่อแจ้งแผนกติดตาม</div>`;
   if(i<2)return `<div class="notice err" style="margin-top:16px"><b>บิลนี้ยังไม่ได้กดขึ้นรถ</b> (สถานะตอนนี้: ${esc(it.status||ST[0])}) สาขายังรับสินค้าไม่ได้<br>กด "รายงานปัญหา" ด้านบน เพื่อแจ้งแผนกติดตามให้ตรวจสอบ</div>`;
   return ""}
 const isCust=()=>ROLE==="customer";
-function setRole(a){ROLE=a&&a.role==="customer"?"customer":"staff";BR=ROLE==="staff"&&a&&a.branch?String(a.branch):"";document.body.classList.toggle("br",!!BR);TK=ROLE==="staff"&&!BR&&!(a&&a.admin);document.body.classList.toggle("tk",TK);if(TK&&+mode>=3)setMode("view");if(BR&&mode==="2")setMode("view");if(BR&&!$("view-labels").hidden)showTab("scan");CUST=ROLE==="customer"?String(a.customer||""):"";
+function setRole(a){ROLE=a&&a.role==="customer"?"customer":"staff";BR=ROLE==="staff"&&a&&a.branch?String(a.branch):"";BRS=BR?(a.branches&&a.branches.length?a.branches.map(String):[BR]):[];document.body.classList.toggle("br",!!BR);TK=ROLE==="staff"&&!BR&&!(a&&a.admin);document.body.classList.toggle("tk",TK);if(TK&&+mode>=3)setMode("view");if(BR&&mode==="2")setMode("view");if(BR&&!$("view-labels").hidden)showTab("scan");CUST=ROLE==="customer"?String(a.customer||""):"";
   document.body.classList.toggle("cust",isCust());if(isCust())setMode("view")}
 
 /* ---------- tabs ---------- */
