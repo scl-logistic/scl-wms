@@ -98,7 +98,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white
 th{font-size:12px;color:var(--muted);font-weight:600;background:var(--surface-2)}
 /* รายการทั้งหมด: ใช้ความกว้างเต็มจอ และย่อคอลัมน์ให้ตารางพอดีหน้า */
 body.wide .wrap{max-width:none}
-body.cust .staff{display:none!important}body.br .trk{display:none!important}body.tk .bro{display:none!important}.cust-tag{font-weight:600;color:var(--s4)}
+body.cust .staff{display:none!important}body.br .trk{display:none!important}body.tk .bro{display:none!important}body:not(.adm) .adm{display:none!important}.cust-tag{font-weight:600;color:var(--s4)}
 /* รายการทั้งหมด: ตารางเลื่อนในกรอบของตัวเอง ส่วนบน (แจ้งเตือน/ตัวนับ/ค้นหา) อยู่กับที่ หัวตารางติดด้านบน */
 @media (min-width:768px){#view-list .tablebox{overflow:auto}#view-list thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--line)}}
 #view-list th,#view-list td{padding:7px 5px}#view-list td{font-size:13px}#view-list td .pill{font-size:11.5px;padding:2px 7px}
@@ -524,7 +524,7 @@ function brBlock(i,it){if(TK&&(i>=2||it.status==="ส่งไม่สำเร
   if(i<2)return `<div class="notice err" style="margin-top:16px"><b>บิลนี้ยังไม่ได้กดขึ้นรถ</b> (สถานะตอนนี้: ${esc(it.status||ST[0])}) สาขายังรับสินค้าไม่ได้<br>กด "รายงานปัญหา" ด้านบน เพื่อแจ้งแผนกติดตามให้ตรวจสอบ</div>`;
   return ""}
 const isCust=()=>ROLE==="customer";
-function setRole(a){ROLE=a&&a.role==="customer"?"customer":"staff";BR=ROLE==="staff"&&a&&a.branch?String(a.branch):"";BRS=BR?(a.branches&&a.branches.length?a.branches.map(String):[BR]):[];document.body.classList.toggle("br",!!BR);TK=ROLE==="staff"&&!BR&&!(a&&a.admin);document.body.classList.toggle("tk",TK);if(TK&&+mode>=3)setMode("view");if(BR&&mode==="2")setMode("view");if(BR&&!$("view-labels").hidden)showTab("scan");CUST=ROLE==="customer"?String(a.customer||""):"";
+function setRole(a){ROLE=a&&a.role==="customer"?"customer":"staff";BR=ROLE==="staff"&&a&&a.branch?String(a.branch):"";BRS=BR?(a.branches&&a.branches.length?a.branches.map(String):[BR]):[];document.body.classList.toggle("br",!!BR);TK=ROLE==="staff"&&!BR&&!(a&&a.admin);document.body.classList.toggle("adm",ROLE==="staff"&&!!(a&&a.admin));document.body.classList.toggle("tk",TK);if(TK&&+mode>=3)setMode("view");if(BR&&mode==="2")setMode("view");if(BR&&!$("view-labels").hidden)showTab("scan");CUST=ROLE==="customer"?String(a.customer||""):"";
   SLA=a&&!isCust()&&a.sla||"";if(SLA&&a.name)NAME=a.name; // แผนกติดตามใช้ชื่อตาม PIN รายคน
   document.body.classList.toggle("cust",isCust());document.body.classList.toggle("sla",!!SLA);document.body.classList.toggle("slahead",SLA==="head");if(isCust())setMode("view")}
 
@@ -650,9 +650,9 @@ function renderItem(code,it,log){const box=$("item-view");box.hidden=false;
     <details><summary>ประวัติ (${log.length})</summary><ul class="hist">${log.map(x=>`<li><b>${esc(x.action)}</b> ${esc(x.detail)} · ${esc(x.at)}${x.by?" · "+esc(x.by):""}</li>`).join("")||"<li>ยังไม่มีประวัติ</li>"}</ul></details>
     <div class="item-photo staff"><div class="item-photo-img">${it.photo?"<span class=\"sub\">กำลังโหลดรูป...</span>":""}</div>
       <div class="row"><button type="button" class="btn item-photo-btn">${it.photo?"ถ่ายรูปใหม่แทน":"ถ่ายรูปแนบกับป้ายนี้"}</button><input type="file" class="hidden-file item-photo-input" accept="image/*" capture="environment" tabindex="-1"></div></div>
-    <div class="row staff" style="margin-top:14px"><a class="btn trk" target="_blank" rel="noopener" href="${esc(API_URL+"?codes="+code)}">พิมพ์ป้ายใบนี้ซ้ำ</a><button type="button" class="btn" id="item-rcpt">พิมพ์ใบรับสินค้า</button><button type="button" class="btn trk${(i>=2||it.status==="ส่งไม่สำเร็จ")?" bro":""}" id="item-del" style="color:var(--danger)">ลบรายการนี้</button></div>
+    <div class="row staff" style="margin-top:14px"><a class="btn trk" target="_blank" rel="noopener" href="${esc(API_URL+"?codes="+code)}">พิมพ์ป้ายใบนี้ซ้ำ</a><button type="button" class="btn" id="item-rcpt">พิมพ์ใบรับสินค้า</button><button type="button" class="btn adm" id="item-rcpt-ed">แก้ไขใบรับสินค้า</button><button type="button" class="btn trk${(i>=2||it.status==="ส่งไม่สำเร็จ")?" bro":""}" id="item-del" style="color:var(--danger)">ลบรายการนี้</button></div><div id="item-rcpt-box" class="adm" hidden></div>
   </div>`;
-  if(i<4&&$("next-form"))bindNext(code,i+1);if($("fail-form"))bindFail(code);bindEdit(code,false,it);bindPhoto(code,it);$("edit-open").onclick=openEdit;$("item-rcpt").onclick=()=>printRcpt([it]);
+  if(i<4&&$("next-form"))bindNext(code,i+1);if($("fail-form"))bindFail(code);bindEdit(code,false,it);bindPhoto(code,it);$("edit-open").onclick=openEdit;$("item-rcpt").onclick=()=>printRcpt([it]);$("item-rcpt-ed").onclick=()=>rcptEdit(it,$("item-rcpt-box"));
   if($("item-rep"))$("item-rep").onclick=()=>openReport(it,()=>lookup(code));
   if($("item-dn"))$("item-dn").onclick=()=>openDestNote(it,()=>lookup(code));
   $("item-del").onclick=async()=>{if(await delItems([it],"ลบจากหน้าข้อมูลบิล")){$("item-view").hidden=true;$("item-view").innerHTML=""}}}
@@ -756,6 +756,29 @@ async function makeLoadSheet(rows,fname){
   const ws2=XLSX.utils.aoa_to_sheet(p),ws3=XLSX.utils.aoa_to_sheet(q);ws2["!cols"]=[16,10,8,8,8,8,14].map(w=>({wch:w}));ws3["!cols"]=[24,8,8,8,8,14].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"ใบโหลดสินค้า");XLSX.utils.book_append_sheet(wb,ws2,"สรุปตามจังหวัด");XLSX.utils.book_append_sheet(wb,ws3,"สรุปตามสินค้า");
   XLSX.writeFile(wb,`ใบโหลดสินค้า_เที่ยว${trip||"รอแจ้ง"}_นิวไทยที.xlsx`);toast(`สร้างใบจัดรถแล้ว ${n} บิล`)}
+/* แก้ไขใบรับสินค้ารายบิล (เฉพาะผู้ดูแลระบบ) */
+function rcptEdit(it,box){const L=rcptLinesOf(it).length?rcptLinesOf(it):[{desc:it.desc||"",qty:it.qty||"",unit:it.unit||"",price:"",amt:""}];
+  const row=l=>`<tr><td><input class="re-desc" value="${esc(l.desc||"")}"></td><td><input class="re-qty" inputmode="decimal" value="${esc(l.qty||"")}" style="width:70px"></td><td><input class="re-unit" value="${esc(l.unit||"")}" style="width:70px"></td><td><input class="re-price" inputmode="decimal" value="${esc(l.price||"")}" style="width:80px"></td><td><input class="re-amt" inputmode="decimal" value="${esc(l.amt||"")}" style="width:90px"></td><td><button type="button" class="btn re-del" title="ลบรายการ">ลบ</button></td></tr>`;
+  box.hidden=false;box.innerHTML=`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">แก้ไขใบรับสินค้า บิล ${esc(it.billNo||it.code)}</h3>
+    <div class="grid"><label>ชื่อผู้รับ<input id="re-name" value="${esc(it.store||"")}"></label><label>เบอร์โทร<input id="re-phone" value="${esc(it.rcptPhone||"")}"></label></div>
+    <label>ที่อยู่นัดรับ<input id="re-addr" value="${esc(it.rcptAddr||"")}"></label>
+    <label>ประเภทการชำระ<input id="re-pay" value="${esc(it.rcptPay||"เงินสด")}"></label>
+    <div style="overflow-x:auto"><table><thead><tr><th>รายการ</th><th>จำนวน</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>จำนวนเงิน</th><th></th></tr></thead><tbody id="re-lines">${L.map(row).join("")}</tbody></table></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" id="re-add">+ เพิ่มรายการ</button><span>รวม <b id="re-total">0.00</b> บาท</span></div>
+    <div id="re-msg" class="notice" hidden></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="re-save">บันทึกใบรับสินค้า</button><button type="button" class="btn" id="re-cancel">ยกเลิก</button></div></div>`;
+  const tb=$("re-lines"),num=v=>rcptNum(v);
+  const calc=()=>{let s=0;for(const tr of tb.rows){const a=num(tr.querySelector(".re-amt").value);if(a!=null)s+=a}$("re-total").textContent=rcptMoney(s)};
+  tb.addEventListener("input",e=>{const tr=e.target.closest("tr");if(e.target.matches(".re-qty,.re-price")){const q=num(tr.querySelector(".re-qty").value),p=num(tr.querySelector(".re-price").value);if(q!=null&&p!=null)tr.querySelector(".re-amt").value=String(Math.round(q*p*100)/100)}calc()});
+  tb.addEventListener("click",e=>{if(e.target.matches(".re-del")){if(tb.rows.length>1)e.target.closest("tr").remove();else toast("ต้องมีอย่างน้อย 1 รายการ");calc()}});
+  $("re-add").onclick=()=>{tb.insertAdjacentHTML("beforeend",row({}));calc()};
+  $("re-cancel").onclick=()=>{box.hidden=true;box.innerHTML=""};
+  $("re-save").onclick=async()=>{const lines=[...tb.rows].map(tr=>({desc:tr.querySelector(".re-desc").value.trim(),qty:tr.querySelector(".re-qty").value.trim(),unit:tr.querySelector(".re-unit").value.trim(),price:tr.querySelector(".re-price").value.trim(),amt:tr.querySelector(".re-amt").value.trim()}));
+    const m=$("re-msg"),b=$("re-save");b.disabled=true;note(m,"กำลังบันทึก...","");
+    try{const r=await api("apiSaveReceipt",it.code,{name:$("re-name").value,phone:$("re-phone").value,addr:$("re-addr").value,pay:$("re-pay").value,lines},NAME);
+      const k=items.findIndex(x=>x.code===it.code);if(k>=0)items[k]=Object.assign({},items[k],r.item);toast("บันทึกใบรับสินค้าแล้ว");lookup(it.code)}
+    catch(err){note(m,"บันทึกไม่สำเร็จ: "+err.message,"err");b.disabled=false}};
+  calc()}
 $("r-imp").addEventListener("click",()=>$("r-file").click());
 $("r-file").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;e.target.value="";const m=$("r-msg");
   try{note(m,"กำลังอ่านไฟล์...","");await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
