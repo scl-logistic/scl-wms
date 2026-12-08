@@ -723,6 +723,39 @@ function printRcpt(list){list=(list||[]).filter(Boolean);if(!list.length)return 
   const no=list.filter(x=>!x.rcptAt);if(no.length&&!confirm(`${no.length} บิลยังไม่มีราคา (ยังไม่ได้นำเข้าไฟล์ราคา)\n${no.slice(0,8).map(x=>x.billNo||x.code).join(", ")}${no.length>8?" ...":""}\n\nพิมพ์ต่อโดยเว้นช่องราคาว่าง?`))return;
   const w=window.open("","_blank");if(!w)return toast("เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาต pop-up");
   w.document.write(rcptDoc(list));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
+/* ใบจัดรถ (ใบโหลดสินค้า) จากไฟล์ใบรับสินค้า: รายบิล + สรุปตามจังหวัด + สรุปตามชนิดสินค้า */
+const loadUnit=u=>/มัด/.test(u)?0:/ลัง/.test(u)?2:1;
+const loadAmp=a=>{const m=String(a||"").match(/(?:อ\.|อำเภอ)\s*([^\s,]+)/);return m?(/^เมือง/.test(m[1])?"เมือง":m[1]):"-"};
+const loadProd=d=>String(d||"").replace(/\s*[x×]?\s*[0-9]+\s*$/,"").trim()||"(ไม่ระบุ)";
+function loadRows(rows){return rows.map(x=>{const u=[0,0,0];const names=[];
+  for(const l of x.lines){const q=rcptNum(l.qty)||0;u[loadUnit(l.unit)]+=q;names.push(loadProd(l.desc)+" x"+q)}
+  return {bill:x.billNo,prov:x.prov||"-",amp:loadAmp(x.addr),name:x.name||"",items:names.join(", "),u,amt:rcptNum(x.amount)||0,lines:x.lines}})}
+async function makeLoadSheet(rows,fname){
+  const t0=prompt("เลขเที่ยว (เว้นว่างได้)","");if(t0===null)return;const trip=t0.trim();
+  const p0=prompt("ทะเบียนรถ (เว้นว่างได้)","");if(p0===null)return;const plate=p0.trim();
+  await loadXlsx();const R=loadRows(rows),n=R.length,f0=6,f1=f0+n-1,T=f1+1;
+  const head=[[`ใบโหลดสินค้า เที่ยว ${trip||"(รอแจ้ง)"} นิวไทยที (${n} บิล)`],[`ข้อมูลจากไฟล์ใบรับสินค้า ${fname||""} · สร้างเมื่อ ${new Date().toLocaleString("th-TH")}`],
+    ["เลขเที่ยว:",trip,"ทะเบียนรถ:",plate],[],["เลขที่บิล","จังหวัด","อำเภอ","ผู้รับ","รายการสินค้า","มัด","กล่อง","ลังใหญ่","รวม","ยอดเงิน (บาท)"]];
+  const ws=XLSX.utils.aoa_to_sheet(head.concat(R.map(r=>[r.bill,r.prov,r.amp,r.name,r.items,r.u[0]||null,r.u[1]||null,r.u[2]||null,null,r.amt])));
+  R.forEach((r,i)=>{ws["I"+(f0+i)]={t:"n",f:`SUM(F${f0+i}:H${f0+i})`,v:r.u[0]+r.u[1]+r.u[2]}});
+  const sum=k=>R.reduce((a,r)=>a+(k==="amt"?r.amt:r.u[k]),0),tot=[sum(0),sum(1),sum(2)];
+  ws["E"+T]={t:"s",v:"รวมทั้งหมด"};"FGHIJ".split("").forEach((c,j)=>{ws[c+T]={t:"n",f:`SUM(${c}${f0}:${c}${f1})`,v:j<3?tot[j]:j===3?tot[0]+tot[1]+tot[2]:sum("amt")}});
+  const S=T+2,sm=[["สรุปใบโหลด เที่ยว "+(trip||"(รอแจ้ง)")],["เลขเที่ยว",'IF(B3="","(รอแจ้ง)",B3)',trip||"(รอแจ้ง)"],["ทะเบียนรถ",'IF(D3="","(รอแจ้ง)",D3)',plate||"(รอแจ้ง)"],
+    ["จำนวนบิล",`COUNTA(A${f0}:A${f1})`,n],["ลัง (ลังใหญ่)","H"+T,tot[2]],["ชิ้น (กล่อง)","G"+T,tot[1]],["มัด","F"+T,tot[0]],["รวมทั้งหมด","I"+T,tot[0]+tot[1]+tot[2]],["ยอดรวมทั้งหมด","J"+T,sum("amt")]];
+  sm.forEach((s,i)=>{ws["D"+(S+i)]={t:"s",v:s[0]};if(s[1])ws["E"+(S+i)]={t:typeof s[2]==="number"?"n":"s",f:s[1],v:s[2]}});
+  ws["!ref"]="A1:J"+(S+sm.length-1);ws["!merges"]=[{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:1,c:0},e:{r:1,c:9}}];
+  ws["!cols"]=[14,12,12,30,40,7,7,8,7,12].map(w=>({wch:w}));
+  const grp=(key)=>{const m=new Map();for(const r of R)for(const k of key(r)){const g=m.get(k.k)||{b:new Set(),u:[0,0,0],amt:0};g.b.add(r.bill);g.u[k.i]+=k.q;g.amt+=k.a;m.set(k.k,g)}return m};
+  const byProv=new Map();for(const r of R){const g=byProv.get(r.prov)||{n:0,u:[0,0,0],amt:0};g.n++;r.u.forEach((q,i)=>g.u[i]+=q);g.amt+=r.amt;byProv.set(r.prov,g)}
+  const p=[["สรุปมัด/กล่องและยอดเงินตามจังหวัด"],[],["จังหวัด","จำนวนบิล","มัด","กล่อง","ลังใหญ่","รวม","ยอดเงิน (บาท)"]];
+  for(const [k,g] of byProv)p.push([k,g.n,g.u[0],g.u[1],g.u[2],g.u[0]+g.u[1]+g.u[2],g.amt]);
+  p.push(["รวม",n,tot[0],tot[1],tot[2],tot[0]+tot[1]+tot[2],sum("amt")]);
+  const byProd=grp(r=>r.lines.map(l=>({k:loadProd(l.desc),i:loadUnit(l.unit),q:rcptNum(l.qty)||0,a:rcptNum(l.amt)||0})));
+  const q=[["สรุปตามชนิดสินค้า"],[],["สินค้า","มัด","กล่อง","ลังใหญ่","รวม","ยอดเงิน (บาท)"]];
+  for(const [k,g] of [...byProd].sort((a,b)=>b[1].amt-a[1].amt))q.push([k,g.u[0]||null,g.u[1]||null,g.u[2]||null,g.u[0]+g.u[1]+g.u[2],g.amt]);
+  const ws2=XLSX.utils.aoa_to_sheet(p),ws3=XLSX.utils.aoa_to_sheet(q);ws2["!cols"]=[16,10,8,8,8,8,14].map(w=>({wch:w}));ws3["!cols"]=[24,8,8,8,8,14].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"ใบโหลดสินค้า");XLSX.utils.book_append_sheet(wb,ws2,"สรุปตามจังหวัด");XLSX.utils.book_append_sheet(wb,ws3,"สรุปตามสินค้า");
+  XLSX.writeFile(wb,`ใบโหลดสินค้า_เที่ยว${trip||"รอแจ้ง"}_นิวไทยที.xlsx`);toast(`สร้างใบจัดรถแล้ว ${n} บิล`)}
 $("r-imp").addEventListener("click",()=>$("r-file").click());
 $("r-file").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;e.target.value="";const m=$("r-msg");
   try{note(m,"กำลังอ่านไฟล์...","");await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
@@ -734,8 +767,8 @@ $("r-file").addEventListener("change",async e=>{const f=e.target.files&&e.target
     const list=rcptFromFile(rows),inSys=list.filter(x=>x.code).length;
     m.className="notice "+(saveErr?"err":"ok");m.hidden=false;
     m.innerHTML=`พร้อมพิมพ์ใบรับสินค้า <b>${list.length} บิล</b> · ค่าขนส่งรวม ${rcptMoney(sum)} บาท<br><small>มีป้ายในระบบ ${inSys} บิล (บันทึกราคาแล้ว ${r?r.n:0} ป้าย) · ยังไม่มีป้าย ${list.length-inSys} บิล (พิมพ์จากข้อมูลในไฟล์)${saveErr?` · <span style="color:var(--danger)">บันทึกราคาเข้าระบบไม่สำเร็จ: ${esc(saveErr)}</span>`:""}</small>
-      <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="r-print-file">พิมพ์ใบรับสินค้าทุกบิลในไฟล์ (${list.length} บิล)</button></div>`;
-    $("r-print-file").onclick=()=>printRcpt(list)}
+      <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="r-print-file">พิมพ์ใบรับสินค้าทุกบิลในไฟล์ (${list.length} บิล)</button><button type="button" class="btn" id="r-load-file">ทำใบจัดรถ (Excel)</button></div>`;
+    $("r-print-file").onclick=()=>printRcpt(list);$("r-load-file").onclick=()=>makeLoadSheet(rows,f.name).catch(err=>toast("ทำใบจัดรถไม่สำเร็จ: "+err.message))}
   catch(err){note(m,"นำเข้าไม่สำเร็จ: "+err.message,"err")}});
 $("r-print").addEventListener("click",()=>printRcpt(items.filter(x=>selCodes.has(x.code))));
 /* ---------- ลบรายการ ---------- */
