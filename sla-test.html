@@ -98,7 +98,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white
 th{font-size:12px;color:var(--muted);font-weight:600;background:var(--surface-2)}
 /* รายการทั้งหมด: ใช้ความกว้างเต็มจอ และย่อคอลัมน์ให้ตารางพอดีหน้า */
 body.wide .wrap{max-width:none}
-body.cust .staff{display:none!important}body.br .trk{display:none!important}body.tk .bro{display:none!important}body:not(.adm) .adm{display:none!important}.cust-tag{font-weight:600;color:var(--s4)}
+body.cust .staff{display:none!important}body.br .trk{display:none!important}body.tk .bro{display:none!important}body:not(.adm) .adm{display:none!important}body:not(.br) .bronly{display:none!important}.cust-tag{font-weight:600;color:var(--s4)}
 /* รายการทั้งหมด: ตารางเลื่อนในกรอบของตัวเอง ส่วนบน (แจ้งเตือน/ตัวนับ/ค้นหา) อยู่กับที่ หัวตารางติดด้านบน */
 @media (min-width:768px){#view-list .tablebox{overflow:auto}#view-list thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--line)}}
 #view-list th,#view-list td{padding:7px 5px}#view-list td{font-size:13px}#view-list td .pill{font-size:11.5px;padding:2px 7px}
@@ -344,6 +344,7 @@ body.sla #view-sla.trk:not([hidden]),body.sla .stack>.trk:not([hidden]){display:
     <div class="row">
       <label class="f" style="flex:1 1 240px">ค้นหา<input id="q" placeholder="รหัส, ลูกค้า, เลขบิล, ร้านค้า, เลขเที่ยว"></label>
       <label class="f" style="width:170px">วันที่ออกรถ<input id="q-date" type="date"></label>
+      <label class="bronly" style="display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600;color:var(--s4);align-self:flex-end;padding-bottom:10px"><input id="q-mybr" type="checkbox" checked style="width:auto"><span id="q-mybr-t">เฉพาะบิลสาขาของฉัน</span></label>
     </div>
     <div class="tablebox">
       <table>
@@ -1082,9 +1083,13 @@ async function refreshList(){$("list-empty").hidden=false;$("list-empty").textCo
   try{items=await api("apiList");items.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));renderList()}
   catch(err){$("list-empty").textContent="โหลดไม่สำเร็จ: "+err.message}}
 $("refresh-btn").addEventListener("click",refreshList);
+$("q-mybr").addEventListener("change",renderList);
+// PIN สาขา: รวมบิลของสาขา/จังหวัดที่ดูแลไว้ด้วยกัน (ติ๊กออกเพื่อดูทุกสาขา)
+function byMyBr(it){return !BR||!$("q-mybr").checked||BRS.includes(brKey(it.branch))}
 function filtered(){const q=$("q").value.trim().toLowerCase(),qd=$("q-date").value;
-  return items.filter(it=>byCust(it)&&(filterStatus===-6?isDestPending(it):filterStatus===-5?isCutoff(it):filterStatus===-4?isMissed(it):filterStatus===-3?isDueSoon(it):filterStatus===-2?isStuck(it):filterStatus===-1?(si(it.status)<4||!!q||!!qd):si(it.status)===filterStatus)&&(!qd||it.shipDate===qd)&&(!q||[it.code,it.customer,it.billNo,it.store,it.trip,it.planTrip,it.branch,it.desc].some(v=>String(v||"").toLowerCase().includes(q))))}
-function renderList(){renderCustTiles();const vis=items.filter(byCust);const c=[0,0,0,0,0];for(const it of vis)c[si(it.status)]++;
+  return items.filter(it=>byCust(it)&&byMyBr(it)&&(filterStatus===-6?isDestPending(it):filterStatus===-5?isCutoff(it):filterStatus===-4?isMissed(it):filterStatus===-3?isDueSoon(it):filterStatus===-2?isStuck(it):filterStatus===-1?(si(it.status)<4||!!q||!!qd):si(it.status)===filterStatus)&&(!qd||it.shipDate===qd)&&(!q||[it.code,it.customer,it.billNo,it.store,it.trip,it.planTrip,it.branch,it.desc].some(v=>String(v||"").toLowerCase().includes(q))))}
+function renderList(){renderCustTiles();const vis=items.filter(it=>byCust(it)&&byMyBr(it));
+  $("q-mybr-t").textContent=BR?"เฉพาะบิลสาขา"+BRS.join(", ")+" ("+items.filter(it=>byCust(it)&&BRS.includes(brKey(it.branch))&&si(it.status)<4).length+" ยังไม่ส่งสำเร็จ)":"เฉพาะบิลสาขาของฉัน";const c=[0,0,0,0,0];for(const it of vis)c[si(it.status)]++;
   const nStuck=vis.filter(isStuck).length;
   $("counts").innerHTML=`<button data-s="-1" aria-pressed="${filterStatus===-1}"><small>ทั้งหมด (ยังไม่ส่งสำเร็จ)</small><strong>${vis.length-c[4]}</strong></button>`+ST.map((s,k)=>k?`<button data-s="${k}" aria-pressed="${filterStatus===k}"><small>${s}</small><strong>${c[k]}</strong></button>`:"").join("")+
     `<button class="staff" data-s="-2" aria-pressed="${filterStatus===-2}" style="color:var(--danger)"><small>ค้างโกดังเกิน ${STUCK_DAYS} วัน</small><strong>${nStuck}</strong></button>`+
@@ -1094,7 +1099,8 @@ function renderList(){renderCustTiles();const vis=items.filter(byCust);const c=[
     `<button class="staff" data-s="-6" aria-pressed="${filterStatus===-6}" style="color:var(--danger)"><small>ส่งไม่สำเร็จ (หมายเหตุปลายทาง)</small><strong>${vis.filter(isDestPending).length}</strong></button>`;
   showStuck();showDue();
   const rows=filtered();if(filterStatus===-3)rows.sort((a,b)=>daysUntil(a.planDate)-daysUntil(b.planDate));
-  $("tbody").innerHTML=rows.slice(0,500).map(it=>`<tr data-code="${esc(it.code)}"><td class="staff trk">${si(it.status)<2?`<input type="checkbox" class="t-chk" value="${esc(it.code)}" style="width:auto"${selCodes.has(it.code)?" checked":""}>`:""}</td><td class="code">${esc(it.code)}${isMissed(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ตกเที่ยว ${esc(it.planTrip)}</span>`:""}</td><td>${pill(it.status)}${isDestPending(it)?`<br><small class="staff" style="color:var(--danger)" title="${esc(it.destNote)}">ส่งไม่สำเร็จ: ${esc(it.destNote)}</small>`:""}</td><td class="ell" title="${esc(it.customer)}">${custTag(it.customer)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td><td>${esc(it.qty)} ${esc(it.unit)}</td><td>${fmtD(it.receivedDate)}${isStuck(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ค้าง ${daysSince(it.receivedDate||it.createdAt)} วัน</span>`:""}</td><td>${esc(it.trip)}${!it.trip&&it.planTrip?`<span style="color:var(--muted)">แผน ${esc(it.planTrip)}</span>`:""}</td><td>${fmtD(it.shipDate)}</td><td>${fmtD(it.arrivedDate)}</td><td>${fmtD(it.planDate)}${duePill(it)}</td><td>${fmtD(it.deliveredDate)}</td><td class="staff trk${si(it.status)>=2||it.status==="ส่งไม่สำเร็จ"?" bro":""}"><button type="button" class="btn t-edit" style="padding:4px 10px">แก้ไข</button></td></tr>`).join("");
+  else if(BR){const w=it=>{const s=si(it.status);return s===3?0:s===2?1:s===1?2:3};rows.sort((a,b)=>w(a)-w(b))}
+  $("tbody").innerHTML=rows.slice(0,500).map(it=>`<tr data-code="${esc(it.code)}"><td class="staff trk">${si(it.status)<2?`<input type="checkbox" class="t-chk" value="${esc(it.code)}" style="width:auto"${selCodes.has(it.code)?" checked":""}>`:""}</td><td class="code">${esc(it.code)}${BR&&it.branch?`<br><small style="color:var(--muted)">${esc(it.branch)}</small>`:""}${isMissed(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ตกเที่ยว ${esc(it.planTrip)}</span>`:""}</td><td>${pill(it.status)}${isDestPending(it)?`<br><small class="staff" style="color:var(--danger)" title="${esc(it.destNote)}">ส่งไม่สำเร็จ: ${esc(it.destNote)}</small>`:""}</td><td class="ell" title="${esc(it.customer)}">${custTag(it.customer)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td><td>${esc(it.qty)} ${esc(it.unit)}</td><td>${fmtD(it.receivedDate)}${isStuck(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ค้าง ${daysSince(it.receivedDate||it.createdAt)} วัน</span>`:""}</td><td>${esc(it.trip)}${!it.trip&&it.planTrip?`<span style="color:var(--muted)">แผน ${esc(it.planTrip)}</span>`:""}</td><td>${fmtD(it.shipDate)}</td><td>${fmtD(it.arrivedDate)}</td><td>${fmtD(it.planDate)}${duePill(it)}</td><td>${fmtD(it.deliveredDate)}</td><td class="staff trk${si(it.status)>=2||it.status==="ส่งไม่สำเร็จ"?" bro":""}"><button type="button" class="btn t-edit" style="padding:4px 10px">แก้ไข</button></td></tr>`).join("");
   $("list-empty").hidden=rows.length>0;$("list-empty").textContent=items.length?"ไม่พบรายการตามเงื่อนไข":"ยังไม่มีสินค้า เริ่มจากแท็บ สร้างป้าย QR";fitList()}
 // ให้กรอบตารางสูงพอดีจอ (นับจากตำแหน่งตารางเมื่อหน้าอยู่บนสุด) จะได้เลื่อนเฉพาะตาราง
 function fitList(){const v=$("view-list"),tb=v&&v.querySelector(".tablebox");if(!tb||v.hidden)return;
@@ -1146,7 +1152,7 @@ async function refreshDash(){if(items.length)renderDash();else{$("d-empty").hidd
   catch(err){$("d-empty").hidden=false;$("d-empty").textContent="โหลดไม่สำเร็จ: "+err.message}}
 // การ์ดเลือกลูกค้าบนแดชบอร์ด (ใช้ค่าเดียวกับตัวกรองลูกค้าในแท็บรายการ)
 function renderCustTiles(){const from=dashFrom(),opts=[["","ทุกลูกค้า"],["0",CUSTS[0].name],["1",CUSTS[1].name]];
-  const html=opts.map(([v,n])=>{const its=items.filter(it=>!v||String(custIdx(it.customer))===v),open=its.filter(it=>si(it.status)<4).length,
+  const html=opts.map(([v,n])=>{const its=items.filter(it=>byMyBr(it)&&(!v||String(custIdx(it.customer))===v)),open=its.filter(it=>si(it.status)<4).length,
     bad=its.filter(it=>probOf(it,from)||isDestPending(it)).length;
     return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("");for(const id of ["d-custs","l-custs"])$(id).innerHTML=html;if($("rcpt-panel"))$("rcpt-panel").style.display=custF==="0"?"none":""}
 for(const id of ["d-custs","l-custs"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;custF=b.dataset.v;document.querySelectorAll(".cust-f").forEach(y=>y.value=custF);renderList();renderDash()});
