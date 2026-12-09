@@ -520,7 +520,7 @@ let ROLE="staff",CUST="",SLA="",BR="",BRS=[],TK=false;
 /* สาขา: กดได้เฉพาะ ถึงปลายทาง/ส่งสำเร็จ ของบิลสาขาตัวเองที่ขึ้นรถแล้ว (ขึ้นรถ/สร้าง QR = แผนกติดตาม) */
 const brKey=s=>String(s||"").replace(/\s+/g,"").replace(/^สาขา/,"");
 function brBlock(i,it){if(TK&&(i>=2||it.status==="ส่งไม่สำเร็จ"))return `<div class="notice" style="margin-top:16px"><b>บิลนี้ขึ้นรถแล้ว</b> ต่อจากนี้สาขาเป็นผู้อัปเดตสถานะ<br>แผนกติดตามอัปเดตเหตุผลได้ที่ปุ่ม "รายงานปัญหา" / "หมายเหตุปลายทาง" ด้านบน</div>`;if(!BR)return "";
-  if(!BRS.includes(brKey(it.branch)))return `<div class="notice err" style="margin-top:16px">บิลนี้เป็นของสาขา${esc(it.branch||" (ไม่ระบุ)")} สาขา${esc(BR)}บันทึกสถานะไม่ได้ ถ้าสินค้ามาถึงสาขาคุณ กด "รายงานปัญหา" เพื่อแจ้งแผนกติดตาม</div>`;
+  if(brKey(it.branch)&&!BRS.includes(brKey(it.branch)))return `<div class="notice err" style="margin-top:16px">บิลนี้เป็นของสาขา${esc(it.branch||" (ไม่ระบุ)")} สาขา${esc(BR)}บันทึกสถานะไม่ได้ ถ้าสินค้ามาถึงสาขาคุณ กด "รายงานปัญหา" เพื่อแจ้งแผนกติดตาม</div>`;
   if(i<2)return `<div class="notice err" style="margin-top:16px"><b>บิลนี้ยังไม่ได้กดขึ้นรถ</b> (สถานะตอนนี้: ${esc(it.status||ST[0])}) สาขายังรับสินค้าไม่ได้<br>กด "รายงานปัญหา" ด้านบน เพื่อแจ้งแผนกติดตามให้ตรวจสอบ</div>`;
   return ""}
 const isCust=()=>ROLE==="customer";
