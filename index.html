@@ -443,7 +443,7 @@ let ROLE="staff",CUST="",BR="",BRS=[],TK=false;
 const brKey=s=>String(s||"").replace(/\s+/g,"").replace(/^สาขา/,"");
 const isDirect=it=>String(it&&it.direct||"")==="1"; // งานวิ่งตรง ไม่ผ่านสาขา: แผนกติดตามอัปเดตเองทั้งหมด
 function brBlock(i,it){if(isDirect(it)){if(BR)return `<div class="notice err" style="margin-top:16px"><b>บิลนี้เป็นงานวิ่งตรง (ไม่ผ่านสาขา)</b> แผนกติดตามเป็นผู้อัปเดตสถานะเท่านั้น สาขาบันทึกไม่ได้</div>`;return ""}
-  if(TK&&(i>=2||it.status==="ส่งไม่สำเร็จ"))return `<div class="notice" style="margin-top:16px"><b>บิลนี้ขึ้นรถแล้ว</b> ต่อจากนี้สาขาเป็นผู้อัปเดตสถานะ<br>แผนกติดตามอัปเดตเหตุผลได้ที่ปุ่ม "รายงานปัญหา" / "หมายเหตุปลายทาง" ด้านบน</div>`;if(!BR)return "";
+  if(TK&&(i>=2||it.status==="ส่งไม่สำเร็จ"))return `<div class="notice" style="margin-top:16px"><b>บิลนี้ขึ้นรถแล้ว</b> ต่อจากนี้สาขาเป็นผู้อัปเดตสถานะ<br>แผนกติดตามอัปเดตเหตุผลได้ที่ปุ่ม "รายงานปัญหา" / "หมายเหตุปลายทาง" ด้านบน<div class="row" style="margin-top:10px"><button type="button" class="btn" id="set-direct">เปลี่ยนเป็นงานวิ่งตรง (ไม่ผ่านสาขา) แผนกติดตามอัปเดตเอง</button></div></div>`;if(!BR)return "";
   if(brKey(it.branch)&&!BRS.includes(brKey(it.branch)))return `<div class="notice err" style="margin-top:16px">บิลนี้เป็นของสาขา${esc(it.branch||" (ไม่ระบุ)")} สาขา${esc(BR)}บันทึกสถานะไม่ได้ ถ้าสินค้ามาถึงสาขาคุณ กด "รายงานปัญหา" เพื่อแจ้งแผนกติดตาม</div>`;
   if(i<2)return `<div class="notice err" style="margin-top:16px"><b>บิลนี้ยังไม่ได้กดขึ้นรถ</b> (สถานะตอนนี้: ${esc(it.status||ST[0])}) สาขายังรับสินค้าไม่ได้<br>กด "รายงานปัญหา" ด้านบน เพื่อแจ้งแผนกติดตามให้ตรวจสอบ</div>`;
   return ""}
@@ -576,6 +576,7 @@ function renderItem(code,it,log){const box=$("item-view");box.hidden=false;
   if(i<4&&$("next-form"))bindNext(code,i+1);bindEdit(code,false,it);bindPhoto(code,it);$("edit-open").onclick=openEdit;$("item-rcpt").onclick=()=>printRcpt([it]);$("item-rcpt-ed").onclick=()=>rcptEdit(it,$("item-rcpt-box"));
   if($("item-rep"))$("item-rep").onclick=()=>openReport(it,()=>lookup(code));
   if($("item-dn"))$("item-dn").onclick=()=>openDestNote(it,()=>lookup(code));
+  if($("set-direct"))$("set-direct").onclick=async e=>{if(!confirm("เปลี่ยนบิล "+(it.billNo||code)+" เป็นงานวิ่งตรง (ไม่ผ่านสาขา)?\nหลังเปลี่ยน แผนกติดตามเป็นผู้อัปเดตสถานะเอง สาขาอัปเดตไม่ได้"))return;e.target.disabled=true;try{const r=await api("apiSave",code,{direct:"1"},"เปลี่ยนเป็นงานวิ่งตรง",NAME,true);const k=items.findIndex(x=>x.code===code);if(k>=0&&r&&r.item)items[k]=r.item;toast("เปลี่ยนเป็นงานวิ่งตรงแล้ว");await lookup(code)}catch(err){e.target.disabled=false;toast(err.message)}};
   $("item-del").onclick=async()=>{if(await delItems([it],"ลบจากหน้าข้อมูลบิล")){$("item-view").hidden=true;$("item-view").innerHTML=""}}}
 /* ---------- ใบรับสินค้า ---------- */
 const RCPT_CO={name:"บริษัท สหโชคพัฒนาทรานสปอร์ต (1987) จำกัด",
