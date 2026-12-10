@@ -98,7 +98,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white
 th{font-size:12px;color:var(--muted);font-weight:600;background:var(--surface-2)}
 /* รายการทั้งหมด: ใช้ความกว้างเต็มจอ และย่อคอลัมน์ให้ตารางพอดีหน้า */
 body.wide .wrap{max-width:none}
-body.cust .staff{display:none!important}body.br .trk{display:none!important}body.tk .bro{display:none!important}body:not(.adm) .adm{display:none!important}body:not(.br) .bronly{display:none!important}.cust-tag{font-weight:600;color:var(--s4)}
+body.cust .staff{display:none!important}body.br .trk{display:none!important}body.tk .bro{display:none!important}body:not(.adm) .adm{display:none!important}body:not(.br) .bronly{display:none!important}.dtag{display:inline-block;font-size:12px;font-weight:700;color:#6d28d9;background:#ede9fe;border-radius:999px;padding:1px 8px}.cust-tag{font-weight:600;color:var(--s4)}
 /* รายการทั้งหมด: ตารางเลื่อนในกรอบของตัวเอง ส่วนบน (แจ้งเตือน/ตัวนับ/ค้นหา) อยู่กับที่ หัวตารางติดด้านบน */
 @media (min-width:768px){#view-list .tablebox{overflow:auto}#view-list thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--line)}}
 #view-list th,#view-list td{padding:7px 5px}#view-list td{font-size:13px}#view-list td .pill{font-size:11.5px;padding:2px 7px}
@@ -282,6 +282,7 @@ body.sla #view-sla.trk:not([hidden]),body.sla .stack>.trk:not([hidden]){display:
         <label class="f">ร้านค้าปลายทาง<input id="l-store" list="dl-store" placeholder="เลือกร้านที่เคยบันทึก หรือพิมพ์ใหม่" required></label>
         <label class="f">สาขา / จุดกระจาย<select id="l-branch"><option value="">เลือกสาขา</option><option>แม่สอด</option><option>นครสวรรค์</option><option>พิษณุโลก</option><option>แพร่</option><option>น่าน</option><option>พะเยา</option><option>ลำปาง</option><option>เชียงใหม่</option><option>เชียงราย</option></select></label>
         <label class="f">วันนัดส่ง<input id="l-plan" type="date"></label>
+        <div class="f wide" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);cursor:pointer"><input id="l-direct" type="checkbox" style="width:auto;flex:none;margin:0"> งานวิ่งตรง ไม่ผ่านสาขา (แผนกติดตามอัปเดตสถานะเองจนส่งสำเร็จ สาขาอัปเดตไม่ได้)</label></div>
         <label class="f wide">ประเภทสินค้า<input id="l-desc" list="dl-ptype" placeholder="เลือกประเภท หรือพิมพ์ใหม่"></label>
         <datalist id="dl-customer"></datalist><datalist id="dl-store"></datalist><datalist id="dl-branch"></datalist><datalist id="dl-ptype"></datalist>
         <label class="f">จำนวนสินค้าในบิล<input id="l-qty" type="number" min="0" step="any" value="1"></label>
@@ -520,7 +521,9 @@ function enter(){$("gate").hidden=true;$("who").innerHTML=`${isCust()?`<span cla
 let ROLE="staff",CUST="",SLA="",BR="",BRS=[],TK=false;
 /* สาขา: กดได้เฉพาะ ถึงปลายทาง/ส่งสำเร็จ ของบิลสาขาตัวเองที่ขึ้นรถแล้ว (ขึ้นรถ/สร้าง QR = แผนกติดตาม) */
 const brKey=s=>String(s||"").replace(/\s+/g,"").replace(/^สาขา/,"");
-function brBlock(i,it){if(TK&&(i>=2||it.status==="ส่งไม่สำเร็จ"))return `<div class="notice" style="margin-top:16px"><b>บิลนี้ขึ้นรถแล้ว</b> ต่อจากนี้สาขาเป็นผู้อัปเดตสถานะ<br>แผนกติดตามอัปเดตเหตุผลได้ที่ปุ่ม "รายงานปัญหา" / "หมายเหตุปลายทาง" ด้านบน</div>`;if(!BR)return "";
+const isDirect=it=>String(it&&it.direct||"")==="1"; // งานวิ่งตรง ไม่ผ่านสาขา: แผนกติดตามอัปเดตเองทั้งหมด
+function brBlock(i,it){if(isDirect(it)){if(BR)return `<div class="notice err" style="margin-top:16px"><b>บิลนี้เป็นงานวิ่งตรง (ไม่ผ่านสาขา)</b> แผนกติดตามเป็นผู้อัปเดตสถานะเท่านั้น สาขาบันทึกไม่ได้</div>`;return ""}
+  if(TK&&(i>=2||it.status==="ส่งไม่สำเร็จ"))return `<div class="notice" style="margin-top:16px"><b>บิลนี้ขึ้นรถแล้ว</b> ต่อจากนี้สาขาเป็นผู้อัปเดตสถานะ<br>แผนกติดตามอัปเดตเหตุผลได้ที่ปุ่ม "รายงานปัญหา" / "หมายเหตุปลายทาง" ด้านบน</div>`;if(!BR)return "";
   if(brKey(it.branch)&&!BRS.includes(brKey(it.branch)))return `<div class="notice err" style="margin-top:16px">บิลนี้เป็นของสาขา${esc(it.branch||" (ไม่ระบุ)")} สาขา${esc(BR)}บันทึกสถานะไม่ได้ ถ้าสินค้ามาถึงสาขาคุณ กด "รายงานปัญหา" เพื่อแจ้งแผนกติดตาม</div>`;
   if(i<2)return `<div class="notice err" style="margin-top:16px"><b>บิลนี้ยังไม่ได้กดขึ้นรถ</b> (สถานะตอนนี้: ${esc(it.status||ST[0])}) สาขายังรับสินค้าไม่ได้<br>กด "รายงานปัญหา" ด้านบน เพื่อแจ้งแผนกติดตามให้ตรวจสอบ</div>`;
   return ""}
@@ -628,12 +631,12 @@ function renderItem(code,it,log){const box=$("item-view");box.hidden=false;
   const dates=[it.createdAt,it.receivedDate,it.shipDate,it.arrivedDate,it.deliveredDate];
   const track=ST.map((s,k)=>k?`<div class="step ${k<i?"done":k===i?"now done":""}"><b>${s}</b>${k<=i?"&#10003; "+fmtD(dates[k]):"ยังไม่อัปเดต"}</div>`:"").join("");
   box.innerHTML=`<div class="panel">
-    ${isCust()?`<button type="button" class="btn" style="margin-bottom:12px" onclick="showTab('list')">&larr; กลับไปรายการทั้งหมด</button>`:""}<div class="card-head"><span class="code">${esc(code)}</span><div class="row" style="align-items:center">${pill(it.status)}<button type="button" class="btn staff trk${(i>=2||it.status==="ส่งไม่สำเร็จ")?" bro":""}" id="edit-open">แก้ไขข้อมูล</button></div></div>
+    ${isCust()?`<button type="button" class="btn" style="margin-bottom:12px" onclick="showTab('list')">&larr; กลับไปรายการทั้งหมด</button>`:""}<div class="card-head"><span class="code">${esc(code)}</span><div class="row" style="align-items:center">${pill(it.status)}<button type="button" class="btn staff trk${!isDirect(it)&&(i>=2||it.status==="ส่งไม่สำเร็จ")?" bro":""}" id="edit-open">แก้ไขข้อมูล</button></div></div>
     <dl class="kv">
       <div><dt>ลูกค้า (เจ้าของสินค้า)</dt><dd>${esc(it.customer||"-")}</dd></div>
       <div><dt>เลขที่บิล</dt><dd>${esc(it.billNo||"-")}</dd></div>
       <div><dt>ร้านค้าปลายทาง</dt><dd>${esc(it.store||"-")}</dd></div>
-      <div><dt>สาขา / จุดกระจาย</dt><dd>${esc(it.branch||"-")}</dd></div>
+      <div><dt>สาขา / จุดกระจาย</dt><dd>${esc(it.branch||"-")}${isDirect(it)?` <span class="dtag">วิ่งตรง ไม่ผ่านสาขา</span>`:""}</dd></div>
       <div><dt>จำนวน</dt><dd>${esc(it.qty||"-")} ${esc(it.unit)}</dd></div>
       <div><dt>ประเภทสินค้า</dt><dd>${esc(it.desc||"-")}</dd></div>
       <div><dt>เลขเที่ยว</dt><dd>${esc(it.trip||"-")}</dd></div>${it.planTrip?`<div><dt>เที่ยวที่วางแผน</dt><dd>${esc(it.planTrip)}${isMissed(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ตกเที่ยว</span>`:""}</dd></div>`:""}
@@ -643,15 +646,15 @@ function renderItem(code,it,log){const box=$("item-view");box.hidden=false;
     </dl>
     <div class="staff">${it.issueType?`<div class="rep-box"><b>รายงานปัญหา: ${esc(it.issueType)}</b> · ${esc(it.issueCause)}${it.issueNote?` · ${esc(it.issueNote)}`:""}<br><small>โดย ${esc(it.issueBy)} · ${esc(it.issueAt)}</small></div>`:""}
       ${it.destNote?`<div class="dn-box"><b>หมายเหตุจากปลายทาง</b> · ${esc(it.destNote)}<br><small>โดย ${esc(it.destNoteBy)} · ${esc(it.destNoteAt)}</small></div>`:""}
-      ${probOf(it)||it.issueType||(i>=1&&i<4)?`<div class="row" style="margin-top:10px"><button type="button" class="btn" id="item-rep">${it.issueType?"อัปเดตรายงานปัญหา":"รายงานปัญหา (ไม่ได้ขึ้นรถ / ส่งล่าช้า)"}</button></div>`:""}${i>=2&&i<4?`<div class="row" style="margin-top:8px"><button type="button" class="btn" id="item-dn">${it.destNote?"แก้หมายเหตุปลายทาง":"ใส่หมายเหตุปลายทาง (ยังไม่ได้ส่ง)"}</button></div>`:""}</div>
+      ${BR&&isDirect(it)?"":probOf(it)||it.issueType||(i>=1&&i<4)?`<div class="row" style="margin-top:10px"><button type="button" class="btn" id="item-rep">${it.issueType?"อัปเดตรายงานปัญหา":"รายงานปัญหา (ไม่ได้ขึ้นรถ / ส่งล่าช้า)"}</button></div>`:""}${i>=2&&i<4&&!(BR&&isDirect(it))?`<div class="row" style="margin-top:8px"><button type="button" class="btn" id="item-dn">${it.destNote?"แก้หมายเหตุปลายทาง":"ใส่หมายเหตุปลายทาง (ยังไม่ได้ส่ง)"}</button></div>`:""}</div>
     <div class="track">${track}</div>
     ${it.status===ST_FAIL?`<div class="rep-box"><b>ส่งไม่สำเร็จ</b> · ${esc(it.failReason||"-")}</div>`:""}
     ${i<4?`<div class="staff">${brBlock(i,it)||nextForm(i+1,it)}${i>=2&&it.status!==ST_FAIL&&!TK?failForm():""}</div>`:`<div class="notice ok" style="margin-top:16px">ส่งสินค้าสำเร็จแล้ว ${fmtD(it.deliveredDate)}</div>`}
-    <details id="edit-det" class="staff trk${(i>=2||it.status==="ส่งไม่สำเร็จ")?" bro":""}"><summary>แก้ไขข้อมูลบิล (กรณีคีย์ผิด) / เปลี่ยนสถานะ</summary>${editForm(it,false)}</details>
+    <details id="edit-det" class="staff trk${!isDirect(it)&&(i>=2||it.status==="ส่งไม่สำเร็จ")?" bro":""}"><summary>แก้ไขข้อมูลบิล (กรณีคีย์ผิด) / เปลี่ยนสถานะ</summary>${editForm(it,false)}</details>
     <details><summary>ประวัติ (${log.length})</summary><ul class="hist">${log.map(x=>`<li><b>${esc(x.action)}</b> ${esc(x.detail)} · ${esc(x.at)}${x.by?" · "+esc(x.by):""}</li>`).join("")||"<li>ยังไม่มีประวัติ</li>"}</ul></details>
     <div class="item-photo staff"><div class="item-photo-img">${it.photo?"<span class=\"sub\">กำลังโหลดรูป...</span>":""}</div>
       <div class="row"><button type="button" class="btn item-photo-btn">${it.photo?"ถ่ายรูปใหม่แทน":"ถ่ายรูปแนบกับป้ายนี้"}</button><input type="file" class="hidden-file item-photo-input" accept="image/*" capture="environment" tabindex="-1"></div></div>
-    <div class="row staff" style="margin-top:14px"><a class="btn trk" target="_blank" rel="noopener" href="${esc(API_URL+"?codes="+code)}">พิมพ์ป้ายใบนี้ซ้ำ</a><button type="button" class="btn" id="item-rcpt">พิมพ์ใบรับสินค้า</button><button type="button" class="btn adm" id="item-rcpt-ed">แก้ไขใบรับสินค้า</button><button type="button" class="btn trk${(i>=2||it.status==="ส่งไม่สำเร็จ")?" bro":""}" id="item-del" style="color:var(--danger)">ลบรายการนี้</button></div><div id="item-rcpt-box" class="adm" hidden></div>
+    <div class="row staff" style="margin-top:14px"><a class="btn trk" target="_blank" rel="noopener" href="${esc(API_URL+"?codes="+code)}">พิมพ์ป้ายใบนี้ซ้ำ</a><button type="button" class="btn" id="item-rcpt">พิมพ์ใบรับสินค้า</button><button type="button" class="btn adm" id="item-rcpt-ed">แก้ไขใบรับสินค้า</button><button type="button" class="btn trk${!isDirect(it)&&(i>=2||it.status==="ส่งไม่สำเร็จ")?" bro":""}" id="item-del" style="color:var(--danger)">ลบรายการนี้</button></div><div id="item-rcpt-box" class="adm" hidden></div>
   </div>`;
   if(i<4&&$("next-form"))bindNext(code,i+1);if($("fail-form"))bindFail(code);bindEdit(code,false,it);bindPhoto(code,it);$("edit-open").onclick=openEdit;$("item-rcpt").onclick=()=>printRcpt([it]);$("item-rcpt-ed").onclick=()=>rcptEdit(it,$("item-rcpt-box"));
   if($("item-rep"))$("item-rep").onclick=()=>openReport(it,()=>lookup(code));
@@ -867,6 +870,7 @@ function editForm(it,isNew){if(typeof fillLabelLists==="function")fillLabelLists
     <label class="f">หน่วย<input id="e-unit" value="${esc(it.unit||"กล่อง")}"></label>
     <label class="f">วันนัดส่ง<input id="e-plan" type="date" value="${esc(it.planDate)}"></label>
     <label class="f wide">ประเภทสินค้า<input id="e-desc" list="dl-ptype" value="${esc(it.desc)}"></label>
+    <div class="f wide" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);cursor:pointer"><input id="e-direct" type="checkbox" style="width:auto;flex:none;margin:0"${isDirect(it)?" checked":""}> งานวิ่งตรง ไม่ผ่านสาขา (แผนกติดตามอัปเดตสถานะเองจนส่งสำเร็จ สาขาอัปเดตไม่ได้)</label></div>
     ${isNew?`<label class="f">วันที่รับเข้า<input id="e-recvdate" type="date" value="${today()}"></label>`:`
     <label class="f">สถานะ<select id="e-status">${(it.status===ST_FAIL?[...ST.slice(1),ST_FAIL]:ST.slice(1)).map(s=>`<option ${s===it.status?"selected":""}>${s}</option>`).join("")}</select></label>
     <label class="f">วันที่รับเข้า<input id="e-recvdate" type="date" value="${esc(it.receivedDate)}"></label>
@@ -878,11 +882,11 @@ function editForm(it,isNew){if(typeof fillLabelLists==="function")fillLabelLists
     <label class="f wide">หมายเหตุ<textarea id="e-note">${esc(it.note)}</textarea></label>
   </div><div class="row"><button class="btn primary" type="submit">${isNew?"บันทึกรับเข้าคลัง":"บันทึกการแก้ไข"}</button></div></form>`}
 function bindEdit(code,isNew,it){$("edit-form").addEventListener("submit",async e=>{e.preventDefault();const g=id=>($(id)?$(id).value:"").trim();
-  const p={customer:g("e-customer"),billNo:g("e-bill"),store:g("e-store"),branch:g("e-branch"),qty:g("e-qty"),unit:g("e-unit"),planDate:g("e-plan"),desc:g("e-desc"),note:g("e-note"),receivedDate:g("e-recvdate")};
+  const p={customer:g("e-customer"),billNo:g("e-bill"),store:g("e-store"),branch:g("e-branch"),qty:g("e-qty"),unit:g("e-unit"),planDate:g("e-plan"),desc:g("e-desc"),note:g("e-note"),receivedDate:g("e-recvdate"),direct:$("e-direct")&&$("e-direct").checked?"1":""};
   if(isRi(p.customer)&&/^\d+$/.test(p.billNo))p.billNo="RI"+p.billNo; // ใส่แค่ตัวเลข = บิล RI
   let action="แก้ไขข้อมูล";
-  if(!isNew&&it){const chg=["customer","billNo","store","branch","qty","unit","planDate","desc"].filter(k=>String(it[k]||"")!==String(p[k]||""));
-    if(chg.length)action="แก้ไขข้อมูล ("+chg.map(k=>({customer:"ลูกค้า",billNo:"เลขบิล",store:"ร้านค้า",branch:"สาขา",qty:"จำนวน",unit:"หน่วย",planDate:"วันนัดส่ง",desc:"ประเภทสินค้า"})[k]).join(", ")+")"}
+  if(!isNew&&it){const chg=["customer","billNo","store","branch","qty","unit","planDate","desc","direct"].filter(k=>String(it[k]||"")!==String(p[k]||""));
+    if(chg.length)action="แก้ไขข้อมูล ("+chg.map(k=>({customer:"ลูกค้า",billNo:"เลขบิล",store:"ร้านค้า",branch:"สาขา",qty:"จำนวน",unit:"หน่วย",planDate:"วันนัดส่ง",desc:"ประเภทสินค้า",direct:"งานวิ่งตรง"})[k]).join(", ")+")"}
   if(isNew){p.status=ST[1];action=ST[1];if(!p.receivedDate)p.receivedDate=today()}
   else{Object.assign(p,{status:g("e-status"),trip:g("e-trip").toUpperCase(),shipDate:g("e-ship"),arrivedDate:g("e-arr"),deliveredDate:g("e-del"),receiver:g("e-recv")})}
   const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;
@@ -928,7 +932,7 @@ $("l-customer").addEventListener("input",setBillMode);
 $("l-bill").addEventListener("input",e=>{if(!isRi($("l-customer").value))return;const d=riDigits(e.target.value);if(d!==e.target.value)e.target.value=d});
 function labelCount(){return Math.max(1,Math.min(200,parseInt($("l-count").value)||1))}
 function labelBase(){const base=labelKind==="full"?{customer:$("l-customer").value.trim(),billNo:billFor($("l-customer").value,$("l-bill").value),store:$("l-store").value.trim(),branch:$("l-branch").value.trim(),planDate:$("l-plan").value,
-    desc:$("l-desc").value.trim(),qty:$("l-qty").value,unit:$("l-unit").value}:{};
+    desc:$("l-desc").value.trim(),qty:$("l-qty").value,unit:$("l-unit").value,direct:$("l-direct").checked?"1":""}:{};
   base.status=ST[1];base.receivedDate=today(); // สร้างป้าย = รับเข้าคลังทันที
   if(billPhoto&&$("l-photo-attach").checked)base.photo=billPhoto;
   return base}
@@ -938,14 +942,14 @@ $("label-form").addEventListener("submit",async e=>{e.preventDefault();const msg
   catch(err){note(msg,"สร้างไม่สำเร็จ: "+err.message,"err")}finally{$("l-submit").disabled=false}});
 /* หลายบิลพร้อมกัน: เพิ่มบิลลงรายการทีละบิล แล้วสร้างป้ายทุกบิลในครั้งเดียว */
 let labelQueue=[],lastCodes=null;
-function resetBillFields(){for(const id of ["l-bill","l-store","l-branch","l-desc"])$(id).value="";$("l-qty").value="1";$("l-count").value="1";
+function resetBillFields(){$("l-direct").checked=false;for(const id of ["l-bill","l-store","l-branch","l-desc"])$(id).value="";$("l-qty").value="1";$("l-count").value="1";
   billPhoto=null;$("l-photo-prev").hidden=true;$("l-photo-msg").hidden=true;$("l-ocr-wrap").hidden=true;$("l-ocr").value=""}
 function renderQueue(){const box=$("l-queue-box");box.hidden=!labelQueue.length;
   const total=labelQueue.reduce((s,q)=>s+q.n,0);
   $("l-queue-title").textContent=`บิลที่รอสร้างป้าย (${labelQueue.length} บิล · ${total} ป้าย)`;
   $("l-make-all").textContent=`สร้างป้ายทุกบิลในรายการ (${total} ป้าย)`;
   $("l-queue").innerHTML=labelQueue.map((q,i)=>{const b=q.base;
-    const t=b.billNo?`บิล <b>${esc(b.billNo)}</b> · ${esc(b.store)}${b.branch?" · "+esc(b.branch):""}${b.customer?` <span style="color:var(--muted)">(${esc(b.customer)})</span>`:""}`:"ป้ายเปล่า";
+    const t=b.billNo?`บิล <b>${esc(b.billNo)}</b> · ${esc(b.store)}${b.branch?" · "+esc(b.branch):""}${isDirect(b)?' · <span class="dtag">วิ่งตรง</span>':""}${b.customer?` <span style="color:var(--muted)">(${esc(b.customer)})</span>`:""}`:"ป้ายเปล่า";
     return `<li><span class="q-t">${i+1}. ${t}${b.photo?' <span style="color:var(--muted)">· มีรูปบิล</span>':""}</span><span class="q-n">${q.n} ป้าย</span><button type="button" class="btn" data-e="${i}" aria-label="แก้ไขบิลนี้">แก้ไข</button><button type="button" class="btn" data-i="${i}" aria-label="ลบบิลนี้ออกจากรายการ">ลบ</button></li>`}).join("")}
 $("l-add").addEventListener("click",()=>{if(!$("label-form").reportValidity())return;
   const base=labelBase();const dup=base.billNo&&labelQueue.some(q=>q.base.billNo===base.billNo);
@@ -955,7 +959,7 @@ $("l-add").addEventListener("click",()=>{if(!$("label-form").reportValidity())re
 $("l-queue").addEventListener("click",e=>{const ed=e.target.closest("button[data-e]");
   if(ed){// ดึงบิลกลับขึ้นฟอร์มเพื่อแก้ แล้วกดเพิ่มลงรายการใหม่
     const q=labelQueue.splice(+ed.dataset.e,1)[0],b=q.base;if(labelKind!=="full")$("label-kind").children[0].click();
-    $("l-customer").value=b.customer||"";$("l-bill").value=isRi(b.customer)?riDigits(b.billNo):(b.billNo||"");setBillMode();$("l-store").value=b.store||"";$("l-branch").value=b.branch||"";
+    $("l-customer").value=b.customer||"";$("l-bill").value=isRi(b.customer)?riDigits(b.billNo):(b.billNo||"");setBillMode();$("l-store").value=b.store||"";$("l-branch").value=b.branch||"";$("l-direct").checked=isDirect(b);
     $("l-plan").value=b.planDate||"";$("l-desc").value=b.desc||"";$("l-qty").value=b.qty||"1";$("l-unit").value=b.unit||"กล่อง";$("l-count").value=q.n;
     billPhoto=b.photo||null;renderQueue();
     note($("label-msg"),`ดึงบิล ${b.billNo||""} กลับมาแก้ในฟอร์มแล้ว แก้เสร็จกด "+ เพิ่มบิลนี้ลงรายการ" อีกครั้ง`,"ok");
@@ -1085,11 +1089,11 @@ async function refreshList(){$("list-empty").hidden=false;$("list-empty").textCo
 $("refresh-btn").addEventListener("click",refreshList);
 $("q-mybr").addEventListener("change",renderList);
 // PIN สาขา: รวมบิลของสาขา/จังหวัดที่ดูแลไว้ด้วยกัน (ติ๊กออกเพื่อดูทุกสาขา)
-function byMyBr(it){return !BR||!$("q-mybr").checked||!brKey(it.branch)||BRS.includes(brKey(it.branch))}
+function byMyBr(it){return !BR||!$("q-mybr").checked||!isDirect(it)&&(!brKey(it.branch)||BRS.includes(brKey(it.branch)))}
 function filtered(){const q=$("q").value.trim().toLowerCase(),qd=$("q-date").value;
   return items.filter(it=>byCust(it)&&byMyBr(it)&&(filterStatus===-6?isDestPending(it):filterStatus===-5?isCutoff(it):filterStatus===-4?isMissed(it):filterStatus===-3?isDueSoon(it):filterStatus===-2?isStuck(it):filterStatus===-1?(si(it.status)<4||!!q||!!qd):si(it.status)===filterStatus)&&(!qd||it.shipDate===qd)&&(!q||[it.code,it.customer,it.billNo,it.store,it.trip,it.planTrip,it.branch,it.desc].some(v=>String(v||"").toLowerCase().includes(q))))}
 function renderList(){renderCustTiles();const vis=items.filter(it=>byCust(it)&&byMyBr(it));
-  $("q-mybr-t").textContent=BR?"เฉพาะบิลสาขา"+BRS.join(", ")+" และบิลไม่ระบุสาขา ("+items.filter(it=>byCust(it)&&(!brKey(it.branch)||BRS.includes(brKey(it.branch)))&&si(it.status)<4).length+" ยังไม่ส่งสำเร็จ)":"เฉพาะบิลสาขาของฉัน";const c=[0,0,0,0,0];for(const it of vis)c[si(it.status)]++;
+  $("q-mybr-t").textContent=BR?"เฉพาะบิลสาขา"+BRS.join(", ")+" และบิลไม่ระบุสาขา ("+items.filter(it=>byCust(it)&&!isDirect(it)&&(!brKey(it.branch)||BRS.includes(brKey(it.branch)))&&si(it.status)<4).length+" ยังไม่ส่งสำเร็จ)":"เฉพาะบิลสาขาของฉัน";const c=[0,0,0,0,0];for(const it of vis)c[si(it.status)]++;
   const nStuck=vis.filter(isStuck).length;
   $("counts").innerHTML=`<button data-s="-1" aria-pressed="${filterStatus===-1}"><small>ทั้งหมด (ยังไม่ส่งสำเร็จ)</small><strong>${vis.length-c[4]}</strong></button>`+ST.map((s,k)=>k?`<button data-s="${k}" aria-pressed="${filterStatus===k}"><small>${s}</small><strong>${c[k]}</strong></button>`:"").join("")+
     `<button class="staff" data-s="-2" aria-pressed="${filterStatus===-2}" style="color:var(--danger)"><small>ค้างโกดังเกิน ${STUCK_DAYS} วัน</small><strong>${nStuck}</strong></button>`+
@@ -1100,7 +1104,7 @@ function renderList(){renderCustTiles();const vis=items.filter(it=>byCust(it)&&b
   showStuck();showDue();
   const rows=filtered();if(filterStatus===-3)rows.sort((a,b)=>daysUntil(a.planDate)-daysUntil(b.planDate));
   else if(BR){const w=it=>{const s=si(it.status);return s===3?0:s===2?1:s===1?2:3};rows.sort((a,b)=>w(a)-w(b))}
-  $("tbody").innerHTML=rows.slice(0,500).map(it=>`<tr data-code="${esc(it.code)}"><td class="staff trk">${si(it.status)<2?`<input type="checkbox" class="t-chk" value="${esc(it.code)}" style="width:auto"${selCodes.has(it.code)?" checked":""}>`:""}</td><td class="code">${esc(it.code)}${BR?(it.branch?`<br><small style="color:var(--muted)">${esc(it.branch)}</small>`:`<br><small style="color:var(--warn,#b45309)">ไม่ระบุสาขา</small>`):""}${isMissed(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ตกเที่ยว ${esc(it.planTrip)}</span>`:""}</td><td>${pill(it.status)}${isDestPending(it)?`<br><small class="staff" style="color:var(--danger)" title="${esc(it.destNote)}">ส่งไม่สำเร็จ: ${esc(it.destNote)}</small>`:""}</td><td class="ell" title="${esc(it.customer)}">${custTag(it.customer)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td><td>${esc(it.qty)} ${esc(it.unit)}</td><td>${fmtD(it.receivedDate)}${isStuck(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ค้าง ${daysSince(it.receivedDate||it.createdAt)} วัน</span>`:""}</td><td>${esc(it.trip)}${!it.trip&&it.planTrip?`<span style="color:var(--muted)">แผน ${esc(it.planTrip)}</span>`:""}</td><td>${fmtD(it.shipDate)}</td><td>${fmtD(it.arrivedDate)}</td><td>${fmtD(it.planDate)}${duePill(it)}</td><td>${fmtD(it.deliveredDate)}</td><td class="staff trk${si(it.status)>=2||it.status==="ส่งไม่สำเร็จ"?" bro":""}"><button type="button" class="btn t-edit" style="padding:4px 10px">แก้ไข</button></td></tr>`).join("");
+  $("tbody").innerHTML=rows.slice(0,500).map(it=>`<tr data-code="${esc(it.code)}"><td class="staff trk">${si(it.status)<2?`<input type="checkbox" class="t-chk" value="${esc(it.code)}" style="width:auto"${selCodes.has(it.code)?" checked":""}>`:""}</td><td class="code">${esc(it.code)}${isDirect(it)?`<br><span class="dtag">วิ่งตรง</span>`:BR?(it.branch?`<br><small style="color:var(--muted)">${esc(it.branch)}</small>`:`<br><small style="color:var(--warn,#b45309)">ไม่ระบุสาขา</small>`):""}${isMissed(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ตกเที่ยว ${esc(it.planTrip)}</span>`:""}</td><td>${pill(it.status)}${isDestPending(it)?`<br><small class="staff" style="color:var(--danger)" title="${esc(it.destNote)}">ส่งไม่สำเร็จ: ${esc(it.destNote)}</small>`:""}</td><td class="ell" title="${esc(it.customer)}">${custTag(it.customer)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td><td>${esc(it.qty)} ${esc(it.unit)}</td><td>${fmtD(it.receivedDate)}${isStuck(it)?` <span class="pill" style="color:var(--danger);background:var(--tdanger)">ค้าง ${daysSince(it.receivedDate||it.createdAt)} วัน</span>`:""}</td><td>${esc(it.trip)}${!it.trip&&it.planTrip?`<span style="color:var(--muted)">แผน ${esc(it.planTrip)}</span>`:""}</td><td>${fmtD(it.shipDate)}</td><td>${fmtD(it.arrivedDate)}</td><td>${fmtD(it.planDate)}${duePill(it)}</td><td>${fmtD(it.deliveredDate)}</td><td class="staff trk${si(it.status)>=2||it.status==="ส่งไม่สำเร็จ"?" bro":""}"><button type="button" class="btn t-edit" style="padding:4px 10px">แก้ไข</button></td></tr>`).join("");
   $("list-empty").hidden=rows.length>0;$("list-empty").textContent=items.length?"ไม่พบรายการตามเงื่อนไข":"ยังไม่มีสินค้า เริ่มจากแท็บ สร้างป้าย QR";fitList()}
 // ให้กรอบตารางสูงพอดีจอ (นับจากตำแหน่งตารางเมื่อหน้าอยู่บนสุด) จะได้เลื่อนเฉพาะตาราง
 function fitList(){const v=$("view-list"),tb=v&&v.querySelector(".tablebox");if(!tb||v.hidden)return;
