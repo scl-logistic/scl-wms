@@ -36,7 +36,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
 .pfx{display:flex;align-items:stretch}.pfx b{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-right:0;border-radius:6px 0 0 6px;background:var(--line);color:var(--ink);font-size:15px}
 .pfx input{border-radius:0 6px 6px 0;flex:1;min-width:0}
 label.f.wide{grid-column:1/-1}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;min-width:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;min-width:0}.dwrap{position:relative;display:block;min-width:0}.dwrap input[type=date]::-webkit-datetime-edit{color:transparent}.dwrap input[type=date]::-webkit-date-and-time-value{color:transparent}.dshow{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink);white-space:nowrap}.dshow.ph{color:var(--muted)}
 textarea{min-height:56px;resize:vertical}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .btn{font:inherit;font-weight:600;border-radius:6px;padding:9px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -480,6 +480,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fmtD=s=>{if(!s)return "-";const p=String(s).slice(0,10).split("-");return p.length===3?`${p[2]}/${p[1]}/${+p[0]+543}`:s};
+/* ช่องวันที่: แสดงเป็น วัน/เดือน/ปี พ.ศ. แทนรูปแบบ เดือน/วัน/ปี ของเบราว์เซอร์ (ค่าที่ส่งเข้าระบบยังเป็น ปปปป-ดด-วว เหมือนเดิม) */
+function thDates(){for(const el of document.querySelectorAll("input[type=date]")){let w=el.parentNode;if(!w||!w.classList||!w.classList.contains("dwrap")){w=document.createElement("span");w.className="dwrap";el.parentNode.insertBefore(w,el);w.appendChild(el);const sp=document.createElement("span");sp.className="dshow";sp.setAttribute("aria-hidden","true");w.appendChild(sp);el.addEventListener("click",()=>{try{el.showPicker()}catch(e){}})}const sp=w.querySelector(".dshow"),t=el.value?fmtD(el.value):"วว/ดด/ปปปป";if(sp.textContent!==t){sp.textContent=t;sp.classList.toggle("ph",!el.value)}}}
+for(const ev of ["input","change"])document.addEventListener(ev,e=>{if(e.target&&e.target.type==="date")thDates()},true);
+new MutationObserver(thDates).observe(document.documentElement,{childList:true,subtree:true});setInterval(thDates,700);
 const ST_FAIL="ส่งไม่สำเร็จ";
 // สาเหตุส่งไม่สำเร็จ (ตรงกับรายการ "สาเหตุล่าช้า" ในชีต SLA_ตั้งค่า)
 const FAIL_REASONS=["รถเสีย","ผู้รับไม่อยู่ / ไม่รับ","รอคิวคลัง / โหลดช้า","จราจร / สภาพอากาศ","ที่อยู่ไม่ชัดเจน","สินค้าเสียหาย","อื่น ๆ"];
