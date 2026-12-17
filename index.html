@@ -293,7 +293,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--surface-2)}
       </div>
       <p class="sub" style="margin:0" id="t-sel">ติ๊กเลือกบิลในตาราง (เฉพาะบิลที่ยังไม่ขึ้นรถ) แล้วกด "จัดบิลที่เลือกเข้าเที่ยวนี้" · เมื่อรถออก กด "ปิดเที่ยว" ระบบจะเตือนบิลที่จัดไว้แต่ไม่ได้สแกนขึ้นรถทันที</p>
       <details id="t-paste-box"><summary style="cursor:pointer;font-weight:600;color:var(--s2)">วางเลขบิลหลายใบ (ค้นหาแล้วติ๊กให้ทีเดียว)</summary>
-        <div class="stack" style="margin-top:8px"><textarea id="t-paste" rows="4" placeholder="วางเลขบิลหรือรหัส QR ได้หลายใบ คั่นด้วยขึ้นบรรทัด เว้นวรรค หรือจุลภาค เช่น copy คอลัมน์เลขบิลจาก Excel"></textarea>
+        <div class="stack" style="margin-top:8px"><textarea id="t-paste" rows="4" placeholder="ใส่แค่ตัวเลขท้ายเลขบิลได้เลย เช่น 214 215 216 (หรือเลขบิลเต็ม / รหัส QR) คั่นด้วยขึ้นบรรทัด เว้นวรรค หรือจุลภาค"></textarea>
         <div class="row"><button class="btn" type="button" id="t-paste-go">ค้นหาและติ๊กบิลเหล่านี้</button><button class="btn" type="button" id="t-paste-clear">ล้างที่เลือก / แสดงทั้งหมด</button></div>
         <div id="t-paste-msg" class="sub" hidden></div></div></details>
       <div id="t-msg" hidden></div>
@@ -1159,14 +1159,18 @@ function isMissed(it){return !!it.missedTrip&&si(it.status)<2}
 function isCutoff(it){return it.status===ST[1]&&String(it.receivedDate||"").slice(0,10)===today()&&new Date().getHours()>=CUTOFF_HOUR}
 const selCodes=new Set();let onlySel=false; // onlySel: ตารางแสดงเฉพาะบิลที่เลือก (หลังวางเลขบิลหลายใบ)
 const billKey=s=>String(s||"").replace(/\s+/g,"").replace(/\.+$/,"").toUpperCase();
+const billNum=s=>{const m=String(s||"").match(/(\d+)\D*$/);return m?Number(m[1]):NaN}; // ตัวเลขท้ายเลขบิล เช่น RI00000214 -> 214
 $("t-paste-go").addEventListener("click",()=>{const m=$("t-paste-msg"),toks=[...new Set($("t-paste").value.split(/[\s,;]+/).map(billKey).filter(Boolean))];m.hidden=false;
   if(!toks.length){m.textContent="วางเลขบิลก่อน";return}
   if(!items.length){m.textContent="ยังโหลดรายการไม่เสร็จ รอสักครู่แล้วกดใหม่";return}
-  const found=[],loaded=[],missing=[];let n=0;
-  for(const t of toks){const hit=items.filter(it=>billKey(it.billNo)===t||billKey(it.code)===t);if(!hit.length){missing.push(t);continue}found.push(t);
+  const found=[],loaded=[],missing=[],amb=[];let n=0;
+  for(const t of toks){let hit=items.filter(it=>billKey(it.billNo)===t||billKey(it.code)===t);
+    if(!hit.length&&/^\d+$/.test(t)){const num=Number(t);hit=items.filter(it=>byCust(it)&&billNum(it.billNo)===num);
+      const open=hit.filter(it=>si(it.status)<2);if(open.length>1){amb.push(t+" = "+open.map(it=>it.billNo+(it.customer?" ("+it.customer+")":"")).join(" / "));found.push(t);continue}}
+    if(!hit.length){missing.push(t);continue}found.push(t);
     for(const it of hit){if(si(it.status)<2){if(!selCodes.has(it.code)){selCodes.add(it.code);n++}}else loaded.push((it.billNo||it.code)+" ("+(it.status||ST[0])+")")}}
   onlySel=selCodes.size>0;showSel();renderList();
-  m.innerHTML=`พบ ${found.length} จาก ${toks.length} เลข · ติ๊กเพิ่ม ${n} บิล · เลือกไว้รวม ${selCodes.size} บิล (ตารางแสดงเฉพาะบิลที่เลือก)`+(loaded.length?`<br><span style="color:var(--s2)">ไม่ได้ติ๊ก เพราะขึ้นรถแล้วหรือเลยขั้นนี้: ${esc(loaded.join(", "))}</span>`:"")+(missing.length?`<br><span style="color:var(--danger)">ไม่พบในระบบ: ${esc(missing.join(", "))}</span>`:"")});
+  m.innerHTML=`พบ ${found.length} จาก ${toks.length} เลข · ติ๊กเพิ่ม ${n} บิล · เลือกไว้รวม ${selCodes.size} บิล (ตารางแสดงเฉพาะบิลที่เลือก)`+(loaded.length?`<br><span style="color:var(--s2)">ไม่ได้ติ๊ก เพราะขึ้นรถแล้วหรือเลยขั้นนี้: ${esc(loaded.join(", "))}</span>`:"")+(amb.length?`<br><span style="color:var(--danger)">เลขซ้ำหลายบิล ยังไม่ได้ติ๊ก (ใส่เลขบิลเต็ม หรือเลือกลูกค้าด้านบนก่อน): ${esc(amb.join(" · "))}</span>`:"")+(missing.length?`<br><span style="color:var(--danger)">ไม่พบในระบบ: ${esc(missing.join(", "))}</span>`:"")});
 $("t-paste-clear").addEventListener("click",()=>{selCodes.clear();$("t-all").checked=false;onlySel=false;showSel();renderList();$("t-paste-msg").hidden=true});
 $("t-del").addEventListener("click",()=>{const list=items.filter(x=>selCodes.has(x.code));
   if(!list.length){toast("ติ๊กเลือกรายการในตารางก่อน แล้วกดลบ");return}delItems(list,"ลบจากหน้ารายการทั้งหมด")});
