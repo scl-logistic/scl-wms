@@ -10,7 +10,7 @@
   --bg:#eef1f4; --surface:#fff; --surface-2:#f6f8fa; --line:#d6dce3; --ink:#16202b; --muted:#5b6876; --accent:#1d5ea8; --accent-ink:#fff;
   --s0:#6b7682; --s1:#1d5ea8; --s2:#a86400; --s3:#6b46b5; --s4:#1d7f4e; --danger:#b3261e;
   --t0:#eceff2; --t1:#e3edf9; --t2:#fbf0de; --t3:#efe9f9; --t4:#e2f3ea; --tdanger:#fbe7e5;
-  --cp:#1d5ea8; --tcp:#e3edf9; --cn:#b4236b; --tcn:#fbe6f0;
+  --cp:#1d5ea8; --tcp:#e3edf9; --cn:#b4236b; --tcn:#fbe6f0; --ck:#0f7a4a; --tck:#ddf4e8;
   --f-body:"IBM Plex Sans Thai",system-ui,"Leelawadee UI",Tahoma,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 *{box-sizing:border-box}
@@ -48,12 +48,12 @@ textarea{min-height:56px;resize:vertical}
 .modes{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .modes button{flex:none;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer}
 .modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.cust-pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tcp);color:var(--cp);white-space:nowrap}.cust-pill.ntt{background:var(--cn);color:#fff}
-#l-cust-seg button[data-c="0"]{border-color:var(--cp);color:var(--cp)}#l-cust-seg button[data-c="1"]{border-color:var(--cn);color:var(--cn)}
-#l-cust-seg button[data-c="0"][aria-pressed="true"]{background:var(--cp);color:#fff}#l-cust-seg button[data-c="1"][aria-pressed="true"]{background:var(--cn);color:#fff}
+.cust-pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tcp);color:var(--cp);white-space:nowrap}.cust-pill.ntt{background:var(--cn);color:#fff}.cust-pill.kc{background:var(--ck);color:#fff}
+#l-cust-seg button[data-c="0"]{border-color:var(--cp);color:var(--cp)}#l-cust-seg button[data-c="1"]{border-color:var(--cn);color:var(--cn)}#l-cust-seg button[data-c="2"]{border-color:var(--ck);color:var(--ck)}
+#l-cust-seg button[data-c="0"][aria-pressed="true"]{background:var(--cp);color:#fff}#l-cust-seg button[data-c="1"][aria-pressed="true"]{background:var(--cn);color:#fff}#l-cust-seg button[data-c="2"][aria-pressed="true"]{background:var(--ck);color:#fff}
 #l-custs{margin-bottom:2px}.ctiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.ctile{text-align:left;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}.ctile[aria-pressed="true"]{border:2px solid var(--ink);padding:11px 13px}.ctile b{display:block;font-size:16px;margin-bottom:4px}.ctile small{display:block;color:var(--muted);font-size:13px}.ctile .bad{color:var(--danger)}
-.ctile[data-v="0"]{background:var(--tcp);border-color:var(--cp)}.ctile[data-v="1"]{background:var(--tcn);border-color:var(--cn)}.ctile[data-v="0"] b{color:var(--cp)}.ctile[data-v="1"] b{color:var(--cn)}
-.ctile[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}.ctile[data-v="0"][aria-pressed="true"]{background:var(--cp);border-color:var(--cp)}.ctile[data-v="1"][aria-pressed="true"]{background:var(--cn);border-color:var(--cn)}
+.ctile[data-v="0"]{background:var(--tcp);border-color:var(--cp)}.ctile[data-v="1"]{background:var(--tcn);border-color:var(--cn)}.ctile[data-v="0"] b{color:var(--cp)}.ctile[data-v="1"] b{color:var(--cn)}.ctile[data-v="2"]{background:var(--tck);border-color:var(--ck)}.ctile[data-v="2"] b{color:var(--ck)}
+.ctile[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}.ctile[data-v="0"][aria-pressed="true"]{background:var(--cp);border-color:var(--cp)}.ctile[data-v="1"][aria-pressed="true"]{background:var(--cn);border-color:var(--cn)}.ctile[data-v="2"][aria-pressed="true"]{background:var(--ck);border-color:var(--ck)}
 .ctile[aria-pressed="true"] b,.ctile[aria-pressed="true"] small{color:#fff!important}.ctile[aria-pressed="true"] small.bad{font-weight:700}
 .code{font-family:var(--f-mono);font-weight:600;letter-spacing:.03em}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
@@ -220,7 +220,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--surface-2)}
       <div class="modes" id="label-kind" hidden>
         <button type="button" data-kind="full" aria-pressed="true">ป้ายพร้อมข้อมูลบิล</button>
       </div>
-      <div class="stack staff" style="gap:6px"><b style="font-size:14px">ลูกค้า (เลือกก่อนกรอกบิล)</b><div class="modes" id="l-cust-seg"><button type="button" data-c="0" aria-pressed="true">พรีเมียร์ (บิล RI)</button><button type="button" data-c="1" aria-pressed="false">นิวไทยที เบเกอร์รี่</button></div></div>
+      <div class="stack staff" style="gap:6px"><b style="font-size:14px">ลูกค้า (เลือกก่อนกรอกบิล)</b><div class="modes" id="l-cust-seg"><button type="button" data-c="0" aria-pressed="true">พรีเมียร์ (บิล RI)</button><button type="button" data-c="1" aria-pressed="false">นิวไทยที เบเกอร์รี่</button><button type="button" data-c="2" aria-pressed="false">คิมเบอร์ลี่ย์-คล๊าค</button></div></div>
       <div class="photo-box" id="l-photo-box">
         <div class="row">
           <button type="button" class="btn primary" id="l-photo-btn" style="flex:1 1 220px">ถ่ายรูปบิล ให้ระบบกรอกข้อมูลให้</button>
@@ -849,11 +849,11 @@ $("label-kind").addEventListener("click",e=>{const b=e.target.closest("button");
 const riDigits=v=>String(v||"").trim().replace(/^RI/i,"").replace(/\D/g,"");
 const riBill=v=>{const d=riDigits(v);return d?"RI"+d:""};
 /* ลูกค้าแต่ละราย: พรีเมียร์ เลขบิลขึ้นต้น RI · นิวไทยที พิมพ์เลขบิลได้อิสระ ไม่เติมคำนำหน้า */
-const CUSTS=[{name:"บริษัท พรีเมียร์ มาร์เก็ตติ้ง จำกัด (มหาชน)",short:"พรีเมียร์"},{name:"หจก.นิวไทยที เบเกอร์รี่",short:"นิวไทยที"}];
-const custIdx=c=>{c=String(c||"");return /นิวไทยที|นิวไทที/.test(c)?1:/พรีเมียร์/.test(c)?0:-1};
+const CUSTS=[{name:"บริษัท พรีเมียร์ มาร์เก็ตติ้ง จำกัด (มหาชน)",short:"พรีเมียร์"},{name:"หจก.นิวไทยที เบเกอร์รี่",short:"นิวไทยที"},{name:"บริษัท คิมเบอร์ลี่ย์-คล๊าค ประเทศไทย จำกัด",short:"คิมเบอร์ลี่ย์"}];
+const custIdx=c=>{c=String(c||"");return /นิวไทยที|นิวไทที/.test(c)?1:/คิมเบอร์ล|kimberly/i.test(c)?2:/พรีเมียร์/.test(c)?0:-1};
 const isRi=c=>{const k=custIdx(c);return k===0||(k<0&&!String(c||"").trim())};
 const billFor=(c,v)=>isRi(c)?riBill(v):String(v||"").trim();
-const custTag=c=>{const k=custIdx(c);return k<0?esc(c):`<span class="cust-pill${k===1?" ntt":""}">${CUSTS[k].short}</span>`};
+const custTag=c=>{const k=custIdx(c);return k<0?esc(c):`<span class="cust-pill${k===1?" ntt":k===2?" kc":""}">${CUSTS[k].short}</span>`};
 function setBillMode(){const c=$("l-customer").value,ri=isRi(c),k=custIdx(c),b=$("l-bill");
   b.previousElementSibling.hidden=!ri;b.inputMode=ri?"numeric":"text";
   if(ri){b.setAttribute("pattern","[0-9]+");b.title="ใส่เฉพาะตัวเลข ระบบเติม RI ให้";b.placeholder="ใส่เฉพาะตัวเลข";const d=riDigits(b.value);if(d!==b.value)b.value=d}
@@ -1087,10 +1087,10 @@ async function refreshDash(){if(items.length)renderDash();else{$("d-empty").hidd
   try{items=await api("apiList");items.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));renderDash()}
   catch(err){$("d-empty").hidden=false;$("d-empty").textContent="โหลดไม่สำเร็จ: "+err.message}}
 // การ์ดเลือกลูกค้าบนแดชบอร์ด (ใช้ค่าเดียวกับตัวกรองลูกค้าในแท็บรายการ)
-function renderCustTiles(){const from=dashFrom(),opts=[["","ทุกลูกค้า"],["0",CUSTS[0].name],["1",CUSTS[1].name]];
+function renderCustTiles(){const from=dashFrom(),opts=[["","ทุกลูกค้า"],["0",CUSTS[0].name],["1",CUSTS[1].name],["2",CUSTS[2].name]];
   const html=opts.map(([v,n])=>{const its=items.filter(it=>byMyBr(it)&&(!v||String(custIdx(it.customer))===v)),open=its.filter(it=>si(it.status)<4).length,
     bad=its.filter(it=>probOf(it,from)||isDestPending(it)).length;
-    return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("");for(const id of ["d-custs","l-custs"])$(id).innerHTML=html;if($("rcpt-panel"))$("rcpt-panel").style.display=custF==="0"?"none":""}
+    return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("");for(const id of ["d-custs","l-custs"])$(id).innerHTML=html;if($("rcpt-panel"))$("rcpt-panel").style.display=custF==="0"||custF==="2"?"none":""}
 for(const id of ["d-custs","l-custs"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;custF=b.dataset.v;document.querySelectorAll(".cust-f").forEach(y=>y.value=custF);renderList();renderDash()});
 function renderDash(){renderCustTiles();const from=dashFrom(),t=today(),mk=()=>({wh:0,tr:0,dl:0,wp:0,ot:0,nl:0,lt:0,nf:0,un:0}),rows={},probs=[];
   for(const b of BRANCHES)rows[b]=mk();
@@ -1112,7 +1112,7 @@ function renderDash(){renderCustTiles();const from=dashFrom(),t=today(),mk=()=>(
   const only=$("d-unrep").checked,onlyF=$("d-fail").checked,list=probs.filter(x=>(!dashBr||x.b===dashBr)&&(!only||!x.rep)&&(!onlyF||x.fl))
     .sort((a,b)=>(a.rep-b.rep)||a.p.localeCompare(b.p)||d10(a.it.planDate).localeCompare(d10(b.it.planDate)));
   $("d-ptitle").textContent=`บิลที่มีปัญหา${custF?" · "+CUSTS[+custF].short:""}${dashBr?" · สาขา"+dashBr:" · ทุกสาขา"} (${list.length})`;$("d-all").hidden=!dashBr;
-  $("d-prob").innerHTML=list.slice(0,400).map(({it,b,p,rep,fl})=>`<tr data-code="${esc(it.code)}"><td class="code"><a href="#" class="d-open">${esc(it.code)}</a>${custIdx(it.customer)===1?` ${custTag(it.customer)}`:""}</td><td>${esc(b)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td>
+  $("d-prob").innerHTML=list.slice(0,400).map(({it,b,p,rep,fl})=>`<tr data-code="${esc(it.code)}"><td class="code"><a href="#" class="d-open">${esc(it.code)}</a>${custIdx(it.customer)>=1?` ${custTag(it.customer)}`:""}</td><td>${esc(b)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td>
     <td><span class="ipill${p==="ส่งล่าช้า"?" late":""}">${p}</span>${fl&&p!=="ส่งไม่สำเร็จ"?` <span class="ipill">ส่งไม่สำเร็จ</span>`:""} <small>${esc(p==="ส่งไม่สำเร็จ"?it.status:probText(it,p))}</small></td><td>${fmtD(it.planDate)}</td>
     <td>${p==="ส่งไม่สำเร็จ"?`<span style="color:var(--s2)">ปลายทาง: ${esc(it.destNote)}</span><br><small>โดย ${esc(it.destNoteBy)} · ${esc(it.destNoteAt)}</small>`:rep?`${esc(it.issueCause)}${it.issueNote?` · <span style="color:var(--muted)">${esc(it.issueNote)}</span>`:""}<br><small>โดย ${esc(it.issueBy)}</small>`:`<span style="color:var(--danger)">ยังไม่รายงาน</span>`}${it.destNote&&p!=="ส่งไม่สำเร็จ"?`<br><small style="color:var(--s2)">ปลายทาง: ${esc(it.destNote)}</small>`:""}</td>
     <td>${p==="ส่งไม่สำเร็จ"?`<button type="button" class="btn d-dn" style="padding:4px 10px">แก้หมายเหตุ</button>`:`<button type="button" class="btn d-rep" style="padding:4px 10px">${rep?"แก้รายงาน":"รายงาน"}</button>`}</td></tr>`).join("");
