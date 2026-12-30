@@ -333,8 +333,8 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--surface-2)}
     <div class="kgrid" id="d-cards"></div>
     <div class="tablebox"><table class="dtable"><thead><tr><th>สาขา</th><th>อยู่คลัง</th><th>ระหว่างขนส่ง</th><th>ส่งสำเร็จ</th><th>ตรงนัด</th><th>ไม่ได้ขึ้นรถ</th><th>ส่งล่าช้า</th><th>ส่งไม่สำเร็จ</th><th>ยังไม่รายงาน</th></tr></thead><tbody id="d-branch"></tbody></table></div>
     <div class="panel stack">
-      <div class="card-head" style="margin:0"><div><h2 id="d-ptitle">บิลที่มีปัญหา</h2><p class="sub" style="margin:0">ไม่ได้ขึ้นรถ = อยู่คลังแต่ตกเที่ยว ค้างเกินกำหนด หรือเลยวันนัด · ส่งล่าช้า = เลยวันนัดแล้วยังไม่ส่งสำเร็จ หรือส่งสำเร็จหลังวันนัด (ในช่วงที่เลือก) · ส่งไม่สำเร็จ = ขึ้นรถ/ถึงปลายทางแล้ว แต่ปลายทางใส่หมายเหตุว่ายังไม่ได้ส่ง</p></div>
-        <div class="row" style="align-items:center"><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)"><input id="d-unrep" type="checkbox" style="width:auto">เฉพาะที่ยังไม่รายงาน</label><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)"><input id="d-fail" type="checkbox" style="width:auto">เฉพาะส่งไม่สำเร็จ</label><button class="btn" id="d-all" type="button" hidden>ดูทุกสาขา</button></div></div>
+      <div class="card-head" style="margin:0"><div><h2 id="d-ptitle">บิลที่มีปัญหา</h2><p class="sub" style="margin:0">ไม่ได้ขึ้นรถ = อยู่คลังแต่ตกเที่ยว ค้างเกินกำหนด หรือเลยวันนัด · ส่งล่าช้า = เลยวันนัดแล้วยังไม่ส่งสำเร็จ · ส่งไม่สำเร็จ = ขึ้นรถ/ถึงปลายทางแล้ว แต่ปลายทางใส่หมายเหตุว่ายังไม่ได้ส่ง</p><p class="sub" id="d-hid" style="margin:4px 0 0" hidden></p></div>
+        <div class="row" style="align-items:center"><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)"><input id="d-unrep" type="checkbox" style="width:auto">เฉพาะที่ยังไม่รายงาน</label><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)"><input id="d-fail" type="checkbox" style="width:auto">เฉพาะส่งไม่สำเร็จ</label><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)"><input id="d-late" type="checkbox" style="width:auto">รวมบิลที่ส่งสำเร็จแล้วแต่ช้า</label><button class="btn" id="d-all" type="button" hidden>ดูทุกสาขา</button></div></div>
       <div class="tablebox"><table><thead><tr><th>รหัส</th><th>สาขา</th><th>เลขบิล</th><th>ร้านค้า</th><th>ปัญหา</th><th>วันนัด</th><th>รายงาน</th><th></th></tr></thead><tbody id="d-prob"></tbody></table>
       <div id="d-empty" class="empty" hidden>ไม่มีบิลที่มีปัญหา</div></div>
     </div>
@@ -1089,7 +1089,7 @@ async function refreshDash(){if(items.length)renderDash();else{$("d-empty").hidd
 // การ์ดเลือกลูกค้าบนแดชบอร์ด (ใช้ค่าเดียวกับตัวกรองลูกค้าในแท็บรายการ)
 function renderCustTiles(){const from=dashFrom(),opts=[["","ทุกลูกค้า"],["0",CUSTS[0].name],["1",CUSTS[1].name],["2",CUSTS[2].name]];
   const html=opts.map(([v,n])=>{const its=items.filter(it=>byMyBr(it)&&(!v||String(custIdx(it.customer))===v)),open=its.filter(it=>si(it.status)<4).length,
-    bad=its.filter(it=>probOf(it,from)||isDestPending(it)).length;
+    bad=its.filter(it=>si(it.status)!==4&&(probOf(it,from)||isDestPending(it))).length;
     return `<button type="button" class="ctile" data-v="${v}" aria-pressed="${custF===v}"><b>${esc(n)}</b><small>ยังไม่ส่งสำเร็จ ${open} บิล</small><small class="${bad?"bad":""}">มีปัญหา ${bad} บิล</small></button>`}).join("");for(const id of ["d-custs","l-custs"])$(id).innerHTML=html;if($("rcpt-panel"))$("rcpt-panel").style.display=custF==="0"||custF==="2"?"none":""}
 for(const id of ["d-custs","l-custs"])$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;custF=b.dataset.v;document.querySelectorAll(".cust-f").forEach(y=>y.value=custF);renderList();renderDash()});
 function renderDash(){renderCustTiles();const from=dashFrom(),t=today(),mk=()=>({wh:0,tr:0,dl:0,wp:0,ot:0,nl:0,lt:0,nf:0,un:0}),rows={},probs=[];
@@ -1109,9 +1109,10 @@ function renderDash(){renderCustTiles();const from=dashFrom(),t=today(),mk=()=>(
   const tr=(b,r,foot)=>`<tr${foot?"":` data-b="${esc(b)}" aria-pressed="${dashBr===b}"`}><td>${esc(b)}</td><td class="n">${r.wh}</td><td class="n">${r.tr}</td><td class="n">${r.dl}</td><td class="n">${pct(r.ot,r.wp)}</td><td class="n${r.nl?" bad":""}">${r.nl}</td><td class="n${r.lt?" bad":""}">${r.lt}</td><td class="n${r.nf?" bad":""}">${r.nf}</td><td class="n${r.un?" bad":""}">${r.un}</td></tr>`;
   $("d-branch").innerHTML=names.map(b=>tr(b,rows[b])).join("");
   $("d-branch").parentElement.querySelector("tfoot")?.remove();$("d-branch").insertAdjacentHTML("afterend",`<tfoot>${tr("รวมทุกสาขา",tot,true)}</tfoot>`);
-  const only=$("d-unrep").checked,onlyF=$("d-fail").checked,list=probs.filter(x=>(!dashBr||x.b===dashBr)&&(!only||!x.rep)&&(!onlyF||x.fl))
+  const only=$("d-unrep").checked,onlyF=$("d-fail").checked,inBr=probs.filter(x=>!dashBr||x.b===dashBr),lateDone=inBr.filter(x=>si(x.it.status)===4),list=inBr.filter(x=>($("d-late").checked||si(x.it.status)!==4)&&(!only||!x.rep)&&(!onlyF||x.fl))
     .sort((a,b)=>(a.rep-b.rep)||a.p.localeCompare(b.p)||d10(a.it.planDate).localeCompare(d10(b.it.planDate)));
   $("d-ptitle").textContent=`บิลที่มีปัญหา${custF?" · "+CUSTS[+custF].short:""}${dashBr?" · สาขา"+dashBr:" · ทุกสาขา"} (${list.length})`;$("d-all").hidden=!dashBr;
+  const nRep=lateDone.filter(x=>!x.rep).length;$("d-hid").hidden=!lateDone.length||$("d-late").checked;$("d-hid").textContent=`ไม่แสดงบิลที่ส่งสำเร็จแล้วแต่ช้ากว่าวันนัด ${lateDone.length} บิล${nRep?` (ยังไม่รายงานสาเหตุ ${nRep} บิล)`:""} ติ๊ก "รวมบิลที่ส่งสำเร็จแล้วแต่ช้า" เพื่อดู`;
   $("d-prob").innerHTML=list.slice(0,400).map(({it,b,p,rep,fl})=>`<tr data-code="${esc(it.code)}"><td class="code"><a href="#" class="d-open">${esc(it.code)}</a>${custIdx(it.customer)>=1?` ${custTag(it.customer)}`:""}</td><td>${esc(b)}</td><td>${esc(it.billNo)}</td><td class="ell" title="${esc(it.store)}">${esc(it.store)}</td>
     <td><span class="ipill${p==="ส่งล่าช้า"?" late":""}">${p}</span>${fl&&p!=="ส่งไม่สำเร็จ"?` <span class="ipill">ส่งไม่สำเร็จ</span>`:""} <small>${esc(p==="ส่งไม่สำเร็จ"?it.status:probText(it,p))}</small></td><td>${fmtD(it.planDate)}</td>
     <td>${p==="ส่งไม่สำเร็จ"?`<span style="color:var(--s2)">ปลายทาง: ${esc(it.destNote)}</span><br><small>โดย ${esc(it.destNoteBy)} · ${esc(it.destNoteAt)}</small>`:rep?`${esc(it.issueCause)}${it.issueNote?` · <span style="color:var(--muted)">${esc(it.issueNote)}</span>`:""}<br><small>โดย ${esc(it.issueBy)}</small>`:`<span style="color:var(--danger)">ยังไม่รายงาน</span>`}${it.destNote&&p!=="ส่งไม่สำเร็จ"?`<br><small style="color:var(--s2)">ปลายทาง: ${esc(it.destNote)}</small>`:""}</td>
@@ -1119,7 +1120,7 @@ function renderDash(){renderCustTiles();const from=dashFrom(),t=today(),mk=()=>(
   $("d-empty").hidden=list.length>0;$("d-empty").textContent=probs.length?"ไม่มีบิลตามเงื่อนไข":"ไม่มีบิลที่มีปัญหา"}
 $("d-branch").addEventListener("click",e=>{const r=e.target.closest("tr[data-b]");if(!r)return;dashBr=dashBr===r.dataset.b?"":r.dataset.b;renderDash()});
 $("d-all").addEventListener("click",()=>{dashBr="";renderDash()});
-$("d-unrep").addEventListener("change",renderDash);$("d-fail").addEventListener("change",renderDash);$("d-period").addEventListener("change",renderDash);$("d-refresh").addEventListener("click",refreshDash);
+$("d-unrep").addEventListener("change",renderDash);$("d-fail").addEventListener("change",renderDash);$("d-late").addEventListener("change",renderDash);$("d-period").addEventListener("change",renderDash);$("d-refresh").addEventListener("click",refreshDash);
 $("d-prob").addEventListener("click",e=>{const tr=e.target.closest("tr[data-code]");if(!tr)return;const it=items.find(x=>x.code===tr.dataset.code);if(!it)return;
   if(e.target.closest(".d-rep"))openReport(it,renderDash);else if(e.target.closest(".d-dn"))openDestNote(it,renderDash);else if(e.target.closest(".d-open")){e.preventDefault();showTab("scan");setMode("view");lookup(it.code)}});
 let repItem=null,repDone=null;
